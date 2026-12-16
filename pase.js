@@ -1,0 +1,55 @@
+import { $, pedir, el, alas, desde, dia, cajon, encabezado, vista, seccion, ficha, confirmado, notaChica, vacio, cargando, alDia } from '/comun.js';
+import qrcode from '/qrcode.js';
+const app = $('#app'); let correo = '', ultimo = '', pidiendo = false;
+const enviar = (r, b) => pedir(r, b).catch(() => ({ error: 'red' })), SIN_RED = 'Sin conexión. Intentá de nuevo.';
+const pintar = (...n) => app.replaceChildren(...n);
+
+// Hoja de entrada de la app: se abre sobre la vista.
+const hoja = (titulo, sub, alEnviar, campo, error, boton, ...fin) => el('div', { className: 'auth-sheet open', style: 'display:flex' }, el('form', { className: 'auth-sheet-inner', onsubmit: async e => { e.preventDefault(); const b = e.target.querySelector('.auth-send-btn'); if (b.disabled) return; b.disabled = true; b.textContent = 'Enviando…'; await alEnviar(); } },
+  el('h1', { className: 'auth-sheet-title' }, titulo), el('p', { className: 'auth-sheet-sub' }, sub), campo, el('button', { className: 'auth-send-btn' }, boton), error && el('p', { className: 'auth-msg', role: 'alert' }, error), ...fin));
+function inscripcion(error) {
+  const campo = el('input', { className: 'auth-email-inp', type: 'email', autocomplete: 'email', placeholder: 'Tu email', required: true, value: correo, 'aria-label': 'Tu email' });
+  pintar(encabezado(), hoja('Votá por la mejor obra', 'Un solo pase para todas las funciones.', async () => { correo = campo.value; const r = await enviar('codigo', { correo });
+    r.ok ? codigo() : r.error === 'espera' ? codigo(`Ya te enviamos un código. Podés pedir otro en ${r.segundos} s.`) : inscripcion(r.error === 'red' ? SIN_RED : 'Revisá tu email.'); }, campo, error, 'Enviar código'));
+}
+function codigo(error) {
+  const campo = el('input', { className: 'pin-display auth-email-inp', inputMode: 'numeric', autocomplete: 'one-time-code', maxLength: 6, required: true, 'aria-label': 'Código' });
+  pintar(encabezado(), hoja('Ingresá el código', `Lo enviamos a ${correo}.`, async () => { const r = await enviar('entrar', { correo, codigo: campo.value });
+    if (!r.sesion) return codigo(r.error === 'red' ? SIN_RED : 'Código incorrecto o expirado. Intentá de nuevo.'); cajon.poner('voto.pase', ''); ultimo = ''; cajon.poner('voto.sesion', r.sesion); pase(r.sesion); }, campo, error, 'Entrar',
+  el('button', { type: 'button', className: 'auth-cancel', onclick: () => inscripcion() }, 'Volver')));
+  campo.focus();
+}
+async function pase(sesion) {
+  // Primero el pase guardado, sin esperar a la red; después, lo nuevo si llega.
+  const guardado = JSON.parse(cajon.leer('voto.pase') || 'null'), hay = guardado?.qr; hay ? mostrar(guardado) : pintar(encabezado(), cargando());
+  let d; pidiendo = true; try { d = await pedir('pase', { sesion }); } catch { /* sin red: queda el guardado */ } finally { pidiendo = false; }
+  if (!d) return hay || pintar(encabezado(), vacio('alert', 'Sin conexión', null, el('button', { className: 'empty-state-cta', onclick: () => pase(sesion) }, 'Reintentar')));
+  // Solo una sesión que el servidor ya no reconoce vuelve a pedir el email.
+  if (d.error) { ultimo = ''; cajon.poner('voto.pase', ''); cajon.poner('voto.sesion', ''); return inscripcion(); }
+  cajon.poner('voto.pase', JSON.stringify(d)); mostrar(d);
+}
+// Apple en iPhone, Google en Android. Las insignias son los archivos originales (español de Latinoamérica): no se redibujan, no se recolorean ni se atenúan.
+const APPLE = ['wallet', '/agregar-a-apple-wallet.svg', 'Agregar a Apple Wallet', 151], GOOGLE = ['google', '/agregar-a-google-wallet.svg', 'Agregar a la Billetera de Google', 209];
+const aWallet = ([ruta, src, alt, width]) => { const aviso = el('p', { className: 'auth-msg', role: 'alert' }); return [el('button', { className: 'insignia', onclick: async e => { const b = e.currentTarget; b.disabled = true; aviso.textContent = '';
+  const r = await enviar(ruta, { sesion: cajon.leer('voto.sesion') }); b.disabled = false; r.enlace ? location.href = r.enlace : aviso.textContent = r.error === 'red' ? SIN_RED : 'No se pudo. Intentá de nuevo.'; } }, el('img', { src, alt, width, height: 48 })), aviso]; };
+function mostrar(d) {
+  const huella = JSON.stringify(d); if (huella === ultimo) return; ultimo = huella;
+  const q = qrcode(0, 'M'); q.addData(d.qr); q.make();
+  const marco = el('div', { className: 'qr', role: 'img', 'aria-label': 'Código de tu pase' }); marco.innerHTML = q.createSvgTag({ scalable: true, margin: 0 });
+  // Lo pendiente va grande y primero; si no hay nada pendiente, la última obra. El resto, en chico.
+  const pendiente = f => !f.en_otra && (f.estado === 'espera' || (f.estado === 'abierta' && !f.puntaje)), obras = [...d.funciones].reverse();
+  const grandes = obras.some(pendiente) ? obras.filter(pendiente).sort((x, y) => (y.estado === 'abierta') - (x.estado === 'abierta')) : obras.slice(0, 1);
+  const linea = t => el('p', { className: 'texto' }, t), boton = (f, clase, t) => el('button', { className: clase, onclick: () => { location.href = `/votar.html#${f.boleta}`; } }, t);
+  const estado = f => f.en_otra ? [notaChica(f.puntaje), linea('Ya calificaste esta obra.')]
+    : f.estado === 'espera' ? [confirmado('Entrada registrada'), linea(`Calificá ${desde(f.abre)}`)]
+    : f.estado === 'cerrada' ? [f.puntaje && notaChica(f.puntaje), linea('Votación cerrada')] : f.puntaje && [notaChica(f.puntaje)];
+  const accion = f => !f.en_otra && f.estado === 'abierta' && (f.puntaje ? [boton(f, 'pv-btn-later', 'Cambiar')]
+    : [boton(f, 'auth-send-btn', 'Calificar'), linea(`Hasta el ${dia(f.cierra)} ${alas(f.cierra)}`)]);
+  pintar(encabezado(d.festival), vista(seccion('ticket', 'Tu pase'), el('div', { className: 'bloque pase' }, el('p', { className: 'texto' }, d.correo), marco,
+    el('p', { className: 'texto' }, 'Mostralo en la entrada. Después te escribimos para calificar.'), d.wallet && /iPhone/.test(navigator.userAgent) && aWallet(APPLE), d.google && /Android/.test(navigator.userAgent) && aWallet(GOOGLE)),
+    grandes.map(f => ficha(f, true, estado(f), accion(f))), obras.filter(f => !grandes.includes(f)).map(f => ficha(f, false, estado(f), accion(f)))));
+}
+const s = cajon.leer('voto.sesion');
+s ? pase(s) : inscripcion();
+// Un pedido viejo no pisa al que está en curso.
+alDia(() => { const x = cajon.leer('voto.sesion'); if (x && ultimo && !pidiendo) pase(x); });

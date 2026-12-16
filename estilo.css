@@ -1,0 +1,96 @@
+/* Solo lo que la app no tiene. Todo lo demás llega de /app.css, que sale en vivo de index.html. */
+:root{color-scheme:dark}
+main{max-width:430px;margin:0 auto}
+body.ancho main{max-width:900px}
+button,input,select{font-family:var(--font)}
+.hdr-fest-bar,.hdr-fest-selector{cursor:default}
+.icono{display:inline-flex;vertical-align:middle;flex-shrink:0}
+.sec-hdr>.icono{color:var(--amber)}
+.bloque{display:grid;gap:var(--sp-3);margin-bottom:var(--sp-5);min-width:0}
+.bloque>*{min-width:0;margin-top:0;margin-bottom:0}
+.texto{font-size:var(--t-sm);color:var(--gray);line-height:1.6;overflow-wrap:anywhere}
+.texto b{color:var(--white);font-weight:var(--w-semi)}
+.texto a{color:var(--amber)}
+.botones{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2)}
+.botones>:last-child:nth-child(odd){grid-column:1/-1}
+.marca{display:flex;align-items:center;gap:var(--sp-2);min-height:44px;font-size:var(--t-base);color:var(--white)}
+.marca input{accent-color:var(--amber);width:20px;height:20px;flex:none}
+.campo{display:grid;gap:var(--sp-1);font-size:var(--t-sm);color:var(--gray)}
+.campo .sheet-input{margin:0}
+.bloque>.pv-btn-later,.botones>.pv-btn-later{min-height:44px}
+.auth-delete-btn{min-height:44px}.auth-delete-btn.armado{font-weight:var(--w-bold)}
+.prio-toast{bottom:calc(max(env(safe-area-inset-bottom),20px))}.prio-toast[hidden]{display:none}
+.pv-stars-area{touch-action:none;cursor:pointer}.pv-stars-area .pv-range{pointer-events:none}
+.cargando{text-align:center;padding:var(--sp-7) var(--sp-5);animation:aparece .2s 1s both}@keyframes aparece{from{opacity:0}}
+.pv-stars-area:has(.pv-range:focus-visible){outline:2px solid var(--amber);outline-offset:-2px}
+.auth-email-inp:focus-visible,.sheet-input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.qr{background:#fff;border-radius:var(--r-lg);padding:var(--sp-4);width:100%;margin:0 auto}
+.bloque>.qr{max-width:240px}
+.qr svg{display:block;width:100%;height:auto}
+.insignia{justify-self:center;padding:0;border:0;background:none;cursor:pointer;border-radius:var(--r-lg)}
+.insignia img{display:block;height:48px;width:auto}
+.insignia:focus-visible{outline:2px solid var(--amber);outline-offset:4px}
+.camara{aspect-ratio:1;border-radius:var(--r-lg);overflow:hidden;background:var(--black);border:6px solid var(--bdr)}
+.camara video{display:block;width:100%;height:100%;object-fit:cover}
+.camara{position:relative}
+.camara.ok{border-color:var(--green)}.camara.ya{border-color:var(--white)}.camara.raro{border-color:var(--amber)}.camara.no{border-color:var(--red)}
+/* El resultado se lee de lejos y en una fila: círculo grande sobre la cámara, que sigue leyendo debajo. */
+.sello{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.6)}
+.sello:empty{display:none}
+.sello .icono{width:128px;height:128px;border-radius:50%;align-items:center;justify-content:center;background:var(--green);color:var(--black)}
+.sello .icono svg{width:72px;height:72px}
+/* Todo bien, pero no es la primera vez: cambian el color y el dibujo, no solo el texto. */
+.ya .sello .icono{background:var(--white)}
+.raro .sello .icono{background:var(--amber)}.no .sello .icono{background:var(--red)}
+.lectura{display:grid;gap:var(--sp-1)}.lectura>*{margin:0}
+.lectura .texto{font-size:var(--t-base)}
+.aviso{text-align:center}
+/* El renglón existe aunque esté vacío: el botón de abajo no salta cuando algo queda sin subir. */
+#pendientes{min-height:1.6em}
+.sec-hdr+.texto{margin:0 0 var(--sp-3)}
+.bloque>.ficha{border-top:0;padding:var(--sp-3) 0 0}
+#cuenta{color:var(--white);font-weight:var(--w-semi)}
+table{width:100%;border-collapse:collapse;font-size:var(--t-sm);color:var(--white);background:var(--bg)}
+th{color:var(--white-60);font-weight:var(--w-semi)}
+td,th{text-align:left;padding:var(--sp-3) var(--sp-1);border-top:1px solid var(--bdr-l)}
+td+td,th+th{text-align:right}
+/* La nota ya dada es más chica que la de la hoja: se lee, no se toca. */
+/* La vacía se tiene que ver: si no, el ojo centra solo las llenas y la fila parece corrida. */
+.nota .pv-star svg[opacity]{opacity:.5}
+/* El corte va antes de la preposición o conjunción: se escribe con \n en el texto. */
+.empty-state-sub{text-wrap:balance;white-space:pre-line}
+.nota .pv-star{width:28px;height:28px}
+.nota .pv-star svg{width:24px;height:24px}
+.guardada{color:var(--white);order:-1}
+/* La obra en el pase: la cabecera de la ficha de la app, con el afiche un cuarto más grande y el voto a todo el ancho. */
+.ficha{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--sp-3);padding:var(--sp-4) 0;border-top:1px solid var(--bdr-l)}
+.ficha .pel-sheet-poster{width:var(--poster-xs-w);height:var(--poster-xs-h)}
+.ficha .pel-sheet-title{margin:0;overflow-wrap:anywhere}
+.ficha .pel-sheet-title::before{content:none}
+.ficha-funcion{display:grid;gap:var(--sp-1)}
+.ficha-hora{font-size:var(--t-caption);font-weight:var(--w-bold);color:var(--amber)}
+.ficha-sala{display:flex;align-items:center;gap:var(--sp-1);font-size:var(--t-caption);color:var(--gray)}
+.ficha.grande{gap:var(--sp-4);padding:var(--sp-5) 0}
+.grande .pel-sheet-poster{width:calc(var(--poster-lg-w)*1.25);height:calc(var(--poster-lg-h)*1.25)}
+.grande .pel-sheet-meta{align-self:center;gap:var(--sp-2)}
+.grande .pel-sheet-title{font-size:var(--t-lg);line-height:1.15;text-wrap:balance}
+.grande .pel-sheet-metaline{font-size:var(--t-base);margin:0}
+.grande .ficha-funcion{margin-top:var(--sp-2)}
+.grande :is(.ficha-hora,.ficha-sala){font-size:var(--t-base)}
+.ficha-estado{display:grid;gap:var(--sp-1);margin-top:var(--sp-1)}
+.ficha-estado>*,.ficha-accion>*{margin:0}
+.grande .ficha-estado{margin-top:var(--sp-2)}
+.grande :is(.ficha-estado,.ficha-accion) .texto{font-size:var(--t-base)}
+.grande .dw-stars{gap:var(--sp-1)}
+.grande .dw-stars svg{width:20px;height:20px}
+.ficha-accion{grid-column:1/-1;display:grid;gap:var(--sp-2);text-align:center}
+.ficha-accion button{width:100%}
+.funciones{margin-bottom:var(--sp-5)}
+.funciones>.ficha:first-child{border-top:0;padding-top:var(--sp-3)}
+.conteo .texto{text-align:left}
+.conteo .pv-btn-later{min-height:44px}
+.ficha .pel-sheet-meta>.pv-btn-later{flex:none;align-self:flex-start;min-height:44px;margin-top:var(--sp-1);padding:0 var(--sp-5)}
+/* Confirmación de entrada en el pase: el mismo check en círculo verde del lector. */
+.confirmado{display:flex;align-items:center;gap:var(--sp-1);font-size:var(--t-base);font-weight:var(--w-bold);color:var(--green)}
+.confirmado .icono{width:16px;height:16px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--green);color:var(--black)}
+.confirmado .icono svg{width:10px;height:10px}
