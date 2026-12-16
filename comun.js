@@ -2,7 +2,7 @@ import { ICONS, _posterForma } from '/src/view/components.js';
 // Sin certificado de confianza el navegador no lo permite: la página funciona igual, pero sin internet no vuelve a abrir.
 navigator.serviceWorker?.register('/sw.js').catch(() => {});
 // Al publicar las páginas aparte, compilar.mjs pone acá la dirección de la función.
-const API = "https://voto.otrofestiv.app/api";
+const API = "https://isyvfjjnlgyewkpufcjs.supabase.co/functions/v1/voto";
 export const $ = s => document.querySelector(s);
 export async function pedir(ruta, datos = {}) {
   // Una red que no responde cuenta como sin red: a los 8 segundos se suelta. Un error del servidor también falla acá:
