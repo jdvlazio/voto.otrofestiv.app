@@ -1,7 +1,7 @@
-import { $, el, dibujo, encabezado, icono, vacio, cargando } from './vista/base.js';
-import { pedir, alDia } from './datos/red.js';
-import { alas, desde, dia } from './dominio/tiempo.js';
-import { cara, estrella, nota, notaChica, SIN_CONFIRMAR } from './vista/obra.js';
+import { $, el, dibujo, encabezado, icono, vacio, cargando } from './vista/base.js?v=308e14460692';
+import { pedir, alDia } from './datos/red.js?v=308e14460692';
+import { alas, desde, dia } from './dominio/tiempo.js?v=308e14460692';
+import { cara, estrella, nota, notaChica, SIN_CONFIRMAR } from './vista/obra.js?v=308e14460692';
 const app = $('#app'), boleta = location.hash.slice(1); let elegido = 0, ultima = null, obra = null; // obra: la que se está votando dentro de un programa
 const pintar = (...n) => app.replaceChildren(encabezado(), ...n.filter(Boolean));
 // La misma hoja de calificar de la app, con estrellas enteras.

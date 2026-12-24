@@ -9,7 +9,7 @@
 //
 // Solo importa el adaptador de almacenamiento (que no importa nada): lo carga
 // config.js en el arranque, antes que todo, y lo usan el comando y los tests.
-import { storage } from './storage/storage.js';
+import { storage } from './storage/storage.js?v=308e14460692';
 
 // Lo único que una ficha puede tocar. `storageKey` NO: es la llave de lo guardado
 // por cada usuario (lista, plan, diario) — cambiarla le borraría todo. Los días y

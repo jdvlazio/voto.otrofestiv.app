@@ -1,6 +1,6 @@
 // Con qué entra cada página del equipo: en otrofestiv.app/equipo/, con la cuenta; en las páginas de antes, con la clave de su enlace.
-import { cajon } from './cajon.js';
-import { pedir, pedirCuenta } from './red.js';
+import { cajon } from './cajon.js?v=308e14460692';
+import { pedir, pedirCuenta } from './red.js?v=308e14460692';
 
 // La misma llave que deja la app al abrir la Cuenta (src/controller/equipo.js): { sesion, roles, correo, app }.
 const LLAVE = 'otrofestiv_equipo', CERRAR = 'otrofestiv_equipo_cerrar';
@@ -9,7 +9,10 @@ export const FESTIVAL = new URLSearchParams(location.search).get('f') ?? '';
 const enlace = location.hash.slice(1);
 
 export function leerCuenta() { try { const c = JSON.parse(cajon.leer(LLAVE) || 'null'); return c?.sesion && Array.isArray(c.roles) ? c : null; } catch { return null; } }
-const guardarCuenta = c => cajon.poner(LLAVE, c ? JSON.stringify(c) : '');
+// Sin sesión tampoco queda lo que se veía del festival. La app hace lo mismo al cerrar la suya (storage.setEquipo).
+const PANEL = 'voto.coord.';
+export const olvidarPaneles = () => cajon.olvidar(PANEL);
+const guardarCuenta = c => { cajon.poner(LLAVE, c ? JSON.stringify(c) : ''); if (!c?.sesion) olvidarPaneles(); };
 // Se lee en cada pedido: si la sesión se renovó en otra pestaña, sirve la nueva. Si ahí entró otra persona, esta página no actúa en su nombre: empieza de nuevo. Sin sesión no se recarga: el servidor contesta que no y la página lo dice.
 const MIO = leerCuenta()?.correo;
 export function credencial(nombre) {
@@ -19,6 +22,9 @@ export function credencial(nombre) {
 }
 // Lo escaneado se guarda por persona y festival, no por sesión: al volver a entrar, lo que faltaba subir sigue ahí.
 export const cajaDelLector = () => CON_CUENTA ? `voto.lector.${FESTIVAL}.${MIO ?? ''}` : `voto.lector.${enlace}`;
+
+// Lo último que vio quien coordina, por persona y festival. Solo con cuenta: ahí hay una sesión que lo borra al cerrarse.
+export const cajaDelPanel = () => CON_CUENTA && MIO ? `${PANEL}${FESTIVAL}.${MIO}` : '';
 
 const sinRed = e => ({ error: e.servidor ? 'servidor' : 'red' });
 // Los permisos de ahora. Sin red quedan los últimos que se supieron; una sesión vencida se olvida.

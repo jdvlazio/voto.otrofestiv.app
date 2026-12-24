@@ -1,15 +1,15 @@
 // Las hojas de quien coordina. Cada una hace una sola tarea; si lo que mostraba ya no existe, se cierra.
-import { dibujo, el } from '../base.js';
-import { ponerHoja } from '../capas.js';
-import { EMAIL } from '../ingreso.js';
-import { ficha } from '../obra.js';
-import { alFinal, bloque, discreto, fila, listado, opcion, parrafo, peligro, pill, primario, qr, secundario } from '../piezas.js';
-import { fecha, hora } from '../../dominio/tiempo.js';
-import { nombrePropio, sinRepetir } from '../../dominio/palabras.js';
-import { cubre, equipoDe, otraAEsaHora, paso, vencida, viva } from '../../dominio/jornada.js';
-import { correccion } from '../../dominio/correccion.js';
-import { entradas, T } from '../../textos/coordinador.js';
-import { cuandoDonde, diaChico, diaEntero, ingreso, loQueCubre } from './nombres.js';
+import { dibujo, el } from '../base.js?v=308e14460692';
+import { ponerHoja } from '../capas.js?v=308e14460692';
+import { EMAIL } from '../ingreso.js?v=308e14460692';
+import { ficha } from '../obra.js?v=308e14460692';
+import { alFinal, bloque, discreto, fila, listado, opcion, parrafo, peligro, pill, primario, qr, secundario } from '../piezas.js?v=308e14460692';
+import { fecha, hora } from '../../dominio/tiempo.js?v=308e14460692';
+import { nombrePropio, sinRepetir } from '../../dominio/palabras.js?v=308e14460692';
+import { cubre, equipoDe, otraAEsaHora, paso, vencida, viva } from '../../dominio/jornada.js?v=308e14460692';
+import { correccion } from '../../dominio/correccion.js?v=308e14460692';
+import { entradas, T } from '../../textos/coordinador.js?v=308e14460692';
+import { cuandoDonde, diaChico, diaEntero, ingreso, loQueCubre } from './nombres.js?v=308e14460692';
 
 const rotulo = t => el('div', { className: 'av-sheet-lbl' }, t), opciones = (...n) => el('div', { className: 'opciones' }, ...n);
 

@@ -1,13 +1,13 @@
 // Vista «Acta»: antes del cierre, qué falta para que cuente; después, los puestos.
-import { el, seccion, vacio } from '../base.js';
-import { cara } from '../obra.js';
-import { aviso, bloque, fila, listado, parrafo, primario, sec } from '../piezas.js';
-import { alas, dia, fecha } from '../../dominio/tiempo.js';
-import { dosDecimales } from '../../dominio/palabras.js';
-import { paso, viva } from '../../dominio/jornada.js';
-import { puestos } from '../../dominio/acta.js';
-import { dicho, T } from '../../textos/coordinador.js';
-import { cuandoDonde } from './nombres.js';
+import { el, seccion, vacio } from '../base.js?v=308e14460692';
+import { cara } from '../obra.js?v=308e14460692';
+import { aviso, bloque, fila, listado, parrafo, primario, sec } from '../piezas.js?v=308e14460692';
+import { alas, dia, fecha } from '../../dominio/tiempo.js?v=308e14460692';
+import { dosDecimales } from '../../dominio/palabras.js?v=308e14460692';
+import { paso, viva } from '../../dominio/jornada.js?v=308e14460692';
+import { puestos } from '../../dominio/acta.js?v=308e14460692';
+import { dicho, T } from '../../textos/coordinador.js?v=308e14460692';
+import { cuandoDonde } from './nombres.js?v=308e14460692';
 
 function antesDelCierre({ d, j }, a) {
   const vivas = d.funciones.filter(viva), cuentan = vivas.filter(f => f.escaneos > 0 && !f.motivo).length, otras = vivas.filter(f => paso(f, j.ahora) && f.escaneos > 0 && f.motivo);

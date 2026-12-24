@@ -1,13 +1,13 @@
 // Lo que pasa al tocar. Valida, llama al servidor, avisa y pide dibujar de nuevo. No arma pantallas.
-import { avisar, confirmar, quitarHoja, recordarFoco } from '../vista/capas.js';
-import { el } from '../vista/base.js';
-import { eleccion, sueltas } from '../dominio/jornada.js';
-import { csv, filas } from '../dominio/acta.js';
-import { PASOS } from '../dominio/correccion.js';
-import { dicho, T } from '../textos/coordinador.js';
-import { mayus, nombrePropio } from '../dominio/palabras.js';
-import { E, limpio } from './estado.js';
-import { llamar } from './traer.js';
+import { avisar, confirmar, quitarHoja, recordarFoco } from '../vista/capas.js?v=308e14460692';
+import { el } from '../vista/base.js?v=308e14460692';
+import { eleccion, sueltas } from '../dominio/jornada.js?v=308e14460692';
+import { csv, filas } from '../dominio/acta.js?v=308e14460692';
+import { PASOS } from '../dominio/correccion.js?v=308e14460692';
+import { dicho, T } from '../textos/coordinador.js?v=308e14460692';
+import { mayus, nombrePropio } from '../dominio/palabras.js?v=308e14460692';
+import { E, limpio } from './estado.js?v=308e14460692';
+import { llamar } from './traer.js?v=308e14460692';
 
 // jornada(): la cuenta que está en pantalla. ver(): trae y dibuja. redibujar(): dibuja con lo que hay.
 export function acciones({ jornada, ver, redibujar }) {

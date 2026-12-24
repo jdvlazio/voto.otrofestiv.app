@@ -1,6 +1,7 @@
 // Lo único que habla con el servidor.
+import { alDiaConLaVersion } from './version.js?v=308e14460692';
 // Sin certificado de confianza el navegador no lo permite: la página funciona igual, pero sin internet no vuelve a abrir.
-navigator.serviceWorker?.register('/sw.js').catch(() => {});
+alDiaConLaVersion('/sw.js', () => conPlazo(8000, signal => fetch('/version.json', { cache: 'no-store', signal }).then(r => r.ok ? r.json() : {}).then(x => x.version)));
 // Al publicar las páginas aparte, compilar.mjs pone acá la dirección de la función.
 const API = "https://isyvfjjnlgyewkpufcjs.supabase.co/functions/v1/voto";
 // Dónde se inicia sesión con la cuenta de Otrofestiv. compilar.mjs pone la dirección y la clave pública que usa la app.

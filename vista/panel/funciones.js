@@ -1,12 +1,12 @@
 // Vista «Funciones»: el programa por lo que hay que hacer.
-import { el, vacio } from '../base.js';
-import { antesEra, cara } from '../obra.js';
-import { aviso, bloque, fila, listado, parrafo, pill, sec } from '../piezas.js';
-import { alas, dia, fecha, hora } from '../../dominio/tiempo.js';
-import { mayus } from '../../dominio/palabras.js';
-import { abrePuerta } from '../../dominio/puerta.js';
-import { empezo, equipoDe, entrando, grupos, paso, viene, viva } from '../../dominio/jornada.js';
-import { dicho, escaneados, GRUPOS, T } from '../../textos/coordinador.js';
+import { el, vacio } from '../base.js?v=308e14460692';
+import { antesEra, cara } from '../obra.js?v=308e14460692';
+import { aviso, bloque, fila, listado, parrafo, pill, sec } from '../piezas.js?v=308e14460692';
+import { alas, dia, fecha, hora } from '../../dominio/tiempo.js?v=308e14460692';
+import { mayus } from '../../dominio/palabras.js?v=308e14460692';
+import { abrePuerta } from '../../dominio/puerta.js?v=308e14460692';
+import { empezo, equipoDe, entrando, grupos, paso, viene, viva } from '../../dominio/jornada.js?v=308e14460692';
+import { dicho, escaneados, GRUPOS, T } from '../../textos/coordinador.js?v=308e14460692';
 
 function pieDe(f, j) {
   if (entrando(f, j.ahora)) return empezo(f, j.ahora) && !f.escaneos && aviso('alert', escaneados(0));
