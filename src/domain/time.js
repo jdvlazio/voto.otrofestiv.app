@@ -12,14 +12,14 @@
 //   clásico). El worker las consume vía fn.toString() (calc.js, sin eval desde el 26 oct) — su source es
 //   portable. Las copias worker-local (FESTIVAL_BUFFER, etc.) se mantienen en
 //   main.js; [worker-overlap] valida.
-import { DEFAULT_DURATION_MIN } from "../config.js?v=308e14460692";
+import { DEFAULT_DURATION_MIN } from "../config.js?v=1bb8a5b52892";
 // film.js importa de este módulo y este módulo importa de film.js: es un ciclo
 // ESM deliberado y seguro — ninguno usa al otro en la evaluación del módulo,
 // solo dentro de funciones, así que los enlaces vivos ya están inicializados
 // cuando se llaman. La alternativa era duplicar la regla del fin de bloque
 // acá, y un segundo dueño de «¿hasta qué hora estoy en la sala?» es justo lo
 // que blockDuration vino a matar.
-import { blockDuration } from "./film.js?v=308e14460692";
+import { blockDuration } from "./film.js?v=1bb8a5b52892";
 export function toMin(t){
   if(!t) return 0;
   const isPM=/ PM$/i.test(t), isAM=/ AM$/i.test(t);

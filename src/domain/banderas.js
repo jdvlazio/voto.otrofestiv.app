@@ -10,7 +10,7 @@
 // Ahora la tabla se GENERA (scripts/generate-paises.js, de ICU es+en) y este
 // módulo es el único que la lee del lado del app. El gemelo en Python es
 // lib.banderas(), con el mismo algoritmo y la misma tabla en JSON.
-import { PAISES, SIN_BANDERA } from './paises.js?v=308e14460692';
+import { PAISES, SIN_BANDERA } from './paises.js?v=1bb8a5b52892';
 
 // La MISMA clave que usan el generador y lib.norm(): minúsculas, sin tildes,
 // solo alfanumérico. Tres copias de una regla son tres reglas.

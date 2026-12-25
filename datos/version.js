@@ -1,6 +1,6 @@
 // Cuando sale una versión nueva, la página se pone al día sola: nadie tiene que cerrar y abrir.
 // Con las páginas guardadas en el celular, las cambia sw.js; sin eso (la app de iPhone no lo permite), alcanza con volver a cargar.
-const VERSION = '308e14460692'; // la pone paginas.mjs
+const VERSION = '1bb8a5b52892'; // la pone paginas.mjs
 const guardado = navigator.serviceWorker, MINUTO = 60e3;
 // Nunca mientras se escanea, se escribe o hay algo abierto encima.
 const ocupada = () => !!document.querySelector('input,textarea,video,[role=dialog],[role=alertdialog],[role=listbox]');
