@@ -1,7 +1,7 @@
 // El festival visto por quien coordina: qué se abre, qué falta y quién cubre. Puro: recibe los datos y lo elegido, devuelve la cuenta.
-import { fecha } from './tiempo.js?v=308e14460692';
-import { porNombre } from './palabras.js?v=308e14460692';
-import { abrePuerta, cierraPuerta } from './puerta.js?v=308e14460692';
+import { fecha } from './tiempo.js?v=1bb8a5b52892';
+import { porNombre } from './palabras.js?v=1bb8a5b52892';
+import { abrePuerta, cierraPuerta, cierraTarde } from './puerta.js?v=1bb8a5b52892';
 
 const unicos = lista => [...new Set(lista)];
 
@@ -23,6 +23,9 @@ export const empezo = (f, ahora) => ahora >= +new Date(f.inicio);
 export const paso = (f, ahora) => ahora > cierraPuerta(f);
 export const viene = (f, ahora) => viva(f) && ahora < abrePuerta(f);
 export const entrando = (f, ahora) => viva(f) && !paso(f, ahora) && ahora >= abrePuerta(f);
+
+// Estuvo conectado en esta puerta y dejó de estarlo: lo que escanea no llega. Al cerrar la entrada solo importa si le falta subir. El servidor manda «visto» solo si pasaron diez minutos.
+export const incomunicado = (v, j) => !!v.visto && j.funciones.some(f => viva(f) && +new Date(v.visto) >= abrePuerta(f) && j.ahora <= (v.sin_subir > 0 ? cierraTarde(f) : cierraPuerta(f)) && cubre(v, f));
 
 // La invitación por email que nadie usó en 14 días: el servidor ya no la deja entrar.
 export const vencida = v => v.ingreso === 'venció';
@@ -61,7 +64,7 @@ export function jornada(d, elegido) {
   const porVenir = d.funciones.filter(f => viva(f) && !paso(f, ahora)), activos = d.voluntarios.filter(v => v.activo !== false);
   const solas = porVenir.filter(f => !activos.some(v => cubre(v, f)));
   return {
-    ahora, hoy, cerrada, dias, salas, sala, deEntrada, esteDia, lasDe, delDia, porVenir, activos, solas,
+    ahora, hoy, cerrada, funciones: d.funciones, dias, salas, sala, deEntrada, esteDia, lasDe, delDia, porVenir, activos, solas,
     salasVivas: salas.filter(x => porVenir.some(f => f.sala === x)), diasVivos: dias.filter(x => porVenir.some(f => fecha(f.inicio) === x)),
     salasSolas: salas.filter(x => solas.some(f => f.sala === x)), deId: id => d.funciones.find(x => x.id === id),
   };

@@ -96,6 +96,8 @@ button,input,select{font-family:var(--font)}
 /* Cerrar sesión: al final del pase, separado de lo que se usa en la sala. */
 .salida{padding-top:var(--sp-5);border-top:1px solid var(--bdr-l)}
 .salida .auth-signout-btn{min-height:44px;margin-top:0}
+/* Un aviso no se pega a lo que sigue. */
+.auth-msg:not(:empty)+.texto{margin-top:var(--sp-3)}
 /* Afiches del almacén: el programa de cortos y el fotograma ocupan la misma caja que un afiche. */
 div.pel-sheet-poster,div.pv-poster-img{overflow:hidden}
 .pel-sheet-poster>svg,.pv-poster-img>svg{display:block;width:100%;height:100%}

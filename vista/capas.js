@@ -1,6 +1,6 @@
 // Lo que va por encima de la pantalla, como en la app: aviso (feedback.js), confirmación, hoja y desplegable (overlays.js).
-import { el, dibujo } from './base.js?v=308e14460692';
-import { abrirCapa, cerrarCapa } from './teclado.js?v=308e14460692';
+import { el, dibujo } from './base.js?v=1bb8a5b52892';
+import { abrirCapa, cerrarCapa } from './teclado.js?v=1bb8a5b52892';
 
 const telon = el('div', { className: 'av-sheet-overlay' }), aviso = el('div', { className: 'prio-toast', role: 'status', hidden: true });
 document.body.append(telon, aviso);
@@ -29,6 +29,8 @@ export function confirmar({ titulo, sujeto, textos, accion, cancelar, si }) {
   el('div', { className: 'conflict-modal-box' }, el('div', { className: 'conflict-modal-hdr' }, titulo),
     el('div', { className: 'conflict-modal-body' }, el('div', { className: 'cm-subject' }, sujeto), textos.map(t => el('div', {}, t))),
     el('div', { className: 'conflict-modal-btns' }, el('button', { className: 'conflict-modal-btn confirm', onclick: () => { cerrar(); si(); } }, accion), no)));
+  // Un doble toque no contesta la pregunta sin leerla: el segundo cae en nada.
+  fondo.style.pointerEvents = 'none'; setTimeout(() => { fondo.style.pointerEvents = ''; }, 500);
   document.body.append(fondo); pagina().inert = telon.inert = true; no.focus();
 }
 

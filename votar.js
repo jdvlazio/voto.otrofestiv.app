@@ -1,8 +1,15 @@
-import { $, el, dibujo, encabezado, icono, vacio, cargando } from './vista/base.js?v=308e14460692';
-import { pedir, alDia } from './datos/red.js?v=308e14460692';
-import { alas, desde, dia } from './dominio/tiempo.js?v=308e14460692';
-import { cara, estrella, nota, notaChica, SIN_CONFIRMAR } from './vista/obra.js?v=308e14460692';
+import { $, el, dibujo, encabezado, icono, vacio, cargando } from './vista/base.js?v=1bb8a5b52892';
+import { pedir, alDia } from './datos/red.js?v=1bb8a5b52892';
+import { cajon } from './datos/cajon.js?v=1bb8a5b52892';
+import { alas, desde, dia } from './dominio/tiempo.js?v=1bb8a5b52892';
+import { cara, estrella, nota, notaChica, SIN_CONFIRMAR } from './vista/obra.js?v=1bb8a5b52892';
+// El enlace solo sirve en el teléfono de su dueño: la sesión va con cada pedido.
+const conSesion = datos => ({ ...datos, sesion: cajon.leer('voto.sesion') || undefined });
 const app = $('#app'), boleta = location.hash.slice(1); let elegido = 0, ultima = null, obra = null; // obra: la que se está votando dentro de un programa
+// Lo que ya no se puede votar desde este enlace, y a dónde ir.
+const AJENAS = { sesion: ['Este enlace es de otra persona', 'Votá con tu propio QR.'], corregida: ['Corregimos tu función', 'Votá la obra que viste desde tu QR.'], enlace: ['El enlace no funciona', 'Votá desde tu QR.'] };
+// Sin sesión no se sabe de quién es: puede ser la dueña, en otro navegador.
+const ajena = e => { const entra = e === 'sesion' && !cajon.leer('voto.sesion'), [t, sub] = entra ? ['Entrá para votar', 'Usá el email de tu QR.'] : AJENAS[e] ?? AJENAS.enlace; pintar(vacio('link', t, sub, el('button', { className: 'empty-state-cta', onclick: () => location.assign('/') }, entra ? 'Entrar' : 'Ver mi QR'))); };
 const pintar = (...n) => app.replaceChildren(encabezado(), ...n.filter(Boolean));
 // La misma hoja de calificar de la app, con estrellas enteras.
 function hoja(d, cerrar) {
@@ -42,11 +49,12 @@ function programa(d, abierta, mensaje, guardada) {
   scrollTo(0, y); if (obra) { const o = obra; obra = null; enfocar(o); }
 }
 async function ver(aviso, abrir, guardada, conocida) {
-  let d = conocida; if (!d) try { if (!ultima) pintar(cargando()); d = await pedir('boleta', { boleta }); } catch { d = ultima; } // sin red: lo último que se supo
-  if (!d) return pintar(vacio('alert', 'Sin conexión', null, el('button', { className: 'empty-state-cta', onclick: () => ver(null, abrir) }, 'Reintentar')));
-  if (d.error) return pintar(vacio('link', 'El enlace no funciona', 'Abrilo desde el mensaje que te enviamos.'));
+  let d = conocida, falla = 'Sin conexión'; if (!d) try { if (!ultima) pintar(cargando()); d = await pedir('boleta', conSesion({ boleta })); } catch (e) { d = ultima; if (e.servidor) falla = 'Algo salió mal'; } // sin red: lo último que se supo
+  if (!d) return pintar(vacio('alert', falla, null, el('button', { className: 'empty-state-cta', onclick: () => ver(null, abrir) }, 'Reintentar')));
+  if (d.error) return ajena(d.error);
   ultima = d; const sinEntrada = d.entrada === 'no', falta = (d.obras ? d.obras.some(o => o.puntaje) : d.puntaje) && d.entrada !== 'ok', abierta = d.estado === 'abierta' && !d.en_otra && !sinEntrada; elegido ||= d.puntaje || 0;
   const mensaje = aviso ?? (d.estado === 'cancelada' ? 'Función cancelada' : d.en_otra ? 'Ya votaste por esta obra.' : sinEntrada ? 'No registramos tu entrada.'
+    : d.acta && d.entrada !== 'ok' ? falta ? 'No confirmamos tu entrada:\ntu voto no contó.' : 'No confirmamos tu entrada.'
     : d.estado === 'espera' ? `Votá ${desde(d.abre)}` : falta ? SIN_CONFIRMAR : !abierta ? 'Votación cerrada'
     : d.obras ? aVotar(d)
     : d.puntaje ? `Podés cambiar tu voto\nhasta el ${dia(d.cierra)} ${alas(d.cierra)}` : `Hasta el ${dia(d.cierra)} ${alas(d.cierra)}`);
@@ -60,10 +68,11 @@ async function ver(aviso, abrir, guardada, conocida) {
 }
 async function votar(n) {
   document.querySelectorAll('.pv-rating-sheet button,.pv-range').forEach(b => { b.disabled = true; });
-  let r; try { r = await pedir('votar', { boleta: obra?.boleta ?? boleta, puntaje: n }); } catch { return ver('Sin conexión. Intentá de nuevo.', false, false, ultima); }
+  let r; try { r = await pedir('votar', conSesion({ boleta: obra?.boleta ?? boleta, puntaje: n })); } catch (e) { return ver(e.servidor ? 'No se guardó. Intentá de nuevo.' : 'Sin conexión. Intentá de nuevo.', false, false, ultima); }
   if (r.ok && obra) { obra.puntaje = n; ultima.entrada = r.pendiente ? 'revisar' : 'ok'; return ver(undefined, false, true, ultima); }
   if (r.ok) { ultima = { ...ultima, puntaje: n, entrada: r.pendiente ? 'revisar' : 'ok' }; return ver(undefined, false, true); }
   // Algo cambió con la hoja abierta: la pantalla dice en qué quedó, sin invitar a reintentar lo que ya no se puede.
+  if (r.error in AJENAS) { ultima = null; return ajena(r.error); }
   const cambio = { cerrado: { estado: 'cerrada' }, cancelada: { estado: 'cancelada' }, ya_voto_obra: { en_otra: true }, sin_entrada: { entrada: 'no' } }[r.error];
   if (obra && r.error === 'ya_voto_obra') { obra.en_otra = true; return ver(undefined, false, false, ultima); }
   ultima = { ...ultima, ...cambio }; elegido = ultima.puntaje || 0;
