@@ -1,6 +1,6 @@
 // Todo lo que lee quien coordina. Ningún texto se escribe en la vista ni en las acciones: guardián [voto-textos].
 // \u00a0 y \n marcan dónde se corta la línea: antes de una preposición o conjunción, nunca después.
-import { varios } from '../dominio/palabras.js?v=fe7b098a4c2c';
+import { varios } from '../dominio/palabras.js?v=90e3d8cf25f1';
 
 export const entradas = n => varios(n, 'entrada', 'entradas');
 export const funciones = n => varios(n, 'función', 'funciones');
@@ -45,7 +45,7 @@ export const T = {
   sinAsignar: 'Sin funciones', funcionesMas: n => `${funciones(n)} más`.replaceAll(' ', '\u00a0'), funcionesMenos: n => `Menos ${funciones(n)}`.replaceAll(' ', '\u00a0'), susFunciones: 'Funciones',
   elegirSalas: 'Elegir salas', salasGuardadas: n => `Salas de ${n} guardadas`,
   todaviaNoEntro: 'Todavía no entró', invitacionVencida: 'La invitación venció', invitarDeNuevo: 'Invitar de nuevo',
-  yaPuedeEntrar: n => `${n} ya puede entrar`, avisale: correo => `Avisale que entre a su Cuenta de\u00a0Otrofestiv\ncon\u00a0${correo}.`, sinApp: 'Si no tiene la app: otrofestiv.app/equipo',
+  yaPuedeEntrar: n => `Falta avisarle a ${n}`, avisale: correo => `No le enviamos nada. Que entre a su Cuenta de\u00a0Otrofestiv\ncon\u00a0${correo}.`, sinApp: 'Si no tiene la app: otrofestiv.app/equipo',
   invitacionDe: n => `Invitación de ${n}`, queEscanee: 'Que la escanee con su cámara.', nuevoQr: 'Nuevo QR', nuevoQrQue: 'El QR anterior deja de funcionar.', crear: 'Crear',
   retirar: 'Retirar', retirarVoluntario: 'Retirar colaborador', retirarQue: 'No va a poder escanear más. Lo que ya escaneó sigue contando.', yaRetirado: n => `${n} ya no puede escanear`,
   // Función equivocada

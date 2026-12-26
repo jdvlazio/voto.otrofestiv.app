@@ -1,9 +1,9 @@
-import { $, el, dibujo, encabezado, icono, vacio, cargando } from './vista/base.js?v=fe7b098a4c2c';
-import { pedir, alDia } from './datos/red.js?v=fe7b098a4c2c';
-import { conEmail, enEspera, rescatar } from './email.js?v=fe7b098a4c2c';
-import { cajon } from './datos/cajon.js?v=fe7b098a4c2c';
-import { alas, desde, dia } from './dominio/tiempo.js?v=fe7b098a4c2c';
-import { ambiente, cara, estrella, nota, notaChica, SIN_CONFIRMAR } from './vista/obra.js?v=fe7b098a4c2c';
+import { $, el, dibujo, encabezado, icono, vacio, cargando } from './vista/base.js?v=90e3d8cf25f1';
+import { pedir, alDia } from './datos/red.js?v=90e3d8cf25f1';
+import { conEmail, enEspera, rescatar } from './email.js?v=90e3d8cf25f1';
+import { cajon } from './datos/cajon.js?v=90e3d8cf25f1';
+import { alas, desde, dia } from './dominio/tiempo.js?v=90e3d8cf25f1';
+import { ambiente, cara, estrella, nota, notaChica, SIN_CONFIRMAR } from './vista/obra.js?v=90e3d8cf25f1';
 // El enlace solo sirve en el teléfono de su dueño: la sesión va con cada pedido.
 const conSesion = datos => ({ ...datos, sesion: cajon.leer('voto.sesion') || undefined });
 const app = $('#app'), boleta = location.hash.slice(1); let elegido = 0, ultima = null, obra = null, confirmando = false; // obra: la que se está votando dentro de un programa
@@ -77,7 +77,7 @@ async function ver(aviso, abrir, guardada, conocida) {
 function confirmar(n, suya, antes) {
   confirmando = true; const salir = () => { confirmando = false; obra = null; elegido = suya === boleta ? n : 0; };
   const { id, titulo, afiche, foto, piezas, seccion } = obra ?? ultima ?? antes ?? {}, o = titulo && { id, titulo, afiche, foto, piezas, seccion }, arriba = o && (() => el('div', { className: 'en-curso' }, cara(o, 'en-curso-afiche'), el('div', {}, el('h2', { className: 'pv-film-title' }, o.titulo), notaChica(n))));
-  conEmail({ arriba, color: x => o && ambiente(x, o), titulo: 'Confirmá tu email', sub: 'Solo la primera vez, para\u00a0que tu voto cuente.', boton: 'Confirmar', guardar: { boleta, suya, n, obra: o || undefined },
+  conEmail({ arriba, color: x => o && ambiente(x, o), titulo: 'Falta confirmar tu email', sub: 'Tu voto todavía no se guardó.\nEs\u00a0solo la primera vez.', boton: 'Confirmar', guardar: { boleta, suya, n, obra: o || undefined },
     volver: ['Volver', () => { salir(); ver(null, true); }],
     alEntrar: async sesion => {
       // El QR guardado se renueva ya: en la próxima puerta puede no haber señal. Si no llega, el de antes sigue sirviendo.

@@ -1,10 +1,10 @@
-import { qrDibujado, franja, icono, $, el, encabezado, vista, seccion, vacio, cargando } from './vista/base.js?v=fe7b098a4c2c';
-import { pedir, alDia } from './datos/red.js?v=fe7b098a4c2c';
-import { conEmail, enEspera, enviar, noSalio, olvidarNueva, rescatar } from './email.js?v=fe7b098a4c2c';
-import { alas, desde, dia } from './dominio/tiempo.js?v=fe7b098a4c2c';
-import { cajon } from './datos/cajon.js?v=fe7b098a4c2c';
-import { ficha, ambiente, confirmado, notaChica, SIN_CONFIRMAR } from './vista/obra.js?v=fe7b098a4c2c';
-import qrcode from '/qrcode.js?v=fe7b098a4c2c';
+import { conCuenta, qrDibujado, franja, icono, $, el, encabezado, vista, seccion, vacio, cargando } from './vista/base.js?v=90e3d8cf25f1';
+import { pedir, alDia } from './datos/red.js?v=90e3d8cf25f1';
+import { conEmail, enEspera, enviar, noSalio, olvidarNueva, rescatar } from './email.js?v=90e3d8cf25f1';
+import { alas, desde, dia } from './dominio/tiempo.js?v=90e3d8cf25f1';
+import { cajon } from './datos/cajon.js?v=90e3d8cf25f1';
+import { ficha, ambiente, confirmado, notaChica, SIN_CONFIRMAR } from './vista/obra.js?v=90e3d8cf25f1';
+import qrcode from '/qrcode.js?v=90e3d8cf25f1';
 const app = $('#app'); let ultimo = '', pidiendo = false, luego = null; // luego: lo que llegó con la hoja «Tu QR» abierta
 // Si el teléfono no deja guardar, al cerrar la página se pierde el QR: se pide el email antes, y los enlaces de votar no piden la sesión.
 const guarda = cajon.poner('voto.guarda', '1');
@@ -25,7 +25,7 @@ async function nuevo() {
   r.error === 'red' ? sinRed('Sin conexión', nuevo) : r.error === 'servidor' ? sinRed('Algo salió mal', nuevo) : inscripcion();
 }
 const entrar = () => { const x = cajon.leer('voto.sesion'); x ? pase(x) : guarda ? nuevo() : inscripcion(); };
-const olvidar = () => { ultimo = ''; olvidarNueva(); cajon.poner('voto.pase', ''); cajon.poner('voto.sesion', ''); inscripcion(); scrollTo(0, 0); };
+const olvidar = () => { ultimo = ''; luego = null; conCuenta(''); olvidarNueva(); cajon.poner('voto.pase', ''); cajon.poner('voto.sesion', ''); inscripcion(); scrollTo(0, 0); };
 // Sin señal, lo guardado se lee con la hora de ahora: lo que ya abrió se puede votar, y lo que cerró no.
 const alaHora = d => ({ ...d, funciones: d.funciones.map(f => f.estado !== 'espera' && f.estado !== 'abierta' ? f : { ...f, estado: Date.now() < +new Date(f.abre) ? 'espera' : Date.now() < +new Date(f.cierra) ? 'abierta' : 'cerrada' }) });
 async function pase(sesion) {
@@ -57,10 +57,18 @@ function dosToques(ruta, className, nombre, seguroQue) {
   const pintarlo = () => { const falta = (armado[ruta] || 0) + 4000 - Date.now(); b.textContent = falta > 0 ? 'Tocá de nuevo para confirmar' : nombre; if (seguroQue) aviso.textContent = falta > 0 ? seguroQue : ''; if (falta > 0) setTimeout(pintarlo, falta + 20); };
   pintarlo(); return [b, aviso];
 }
-const salidas = correo => el('div', { className: 'salida' }, el('p', { className: 'texto quien' }, correo), dosToques('salir', 'auth-signout-btn', 'Cerrar sesión'), dosToques('olvidar', 'auth-delete-btn', 'Eliminar mis datos', 'Tu QR deja de servir. Tus votos quedan sin\u00a0tu\u00a0email.'));
+// Las hojas de esta página. Mientras una está abierta, lo que llega se pinta al cerrarla: no se cierra sola en la puerta.
+function hoja(clase, titulo, vuelve, armar) {
+  const atras = [...app.children], cerrar = () => { h.remove(); for (const n of atras) n.inert = false; if (luego) mostrar(...luego); $(vuelve)?.focus({ preventScroll: true }); };
+  const h = el('div', { className: 'auth-sheet open', style: 'display:flex', onclick: e => e.target === h && cerrar(), onkeydown: e => e.key === 'Escape' && cerrar() },
+    el('div', { className: `auth-sheet-inner ${clase}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': titulo, tabIndex: -1 }, el('h2', { className: 'auth-sheet-title' }, titulo), armar(cerrar)));
+  for (const n of atras) n.inert = true; app.append(h); h.firstElementChild.focus({ preventScroll: true });
+}
+// La Cuenta de la app: se abre con la inicial de arriba.
+const verCuenta = correo => hoja('mi-cuenta', 'Cuenta', '.topbar .auth-btn', cerrar => [el('div', { className: 'auth-sheet-sub quien' }, correo), dosToques('salir', 'auth-signout-btn', 'Cerrar sesión'),
+  dosToques('olvidar', 'auth-delete-btn', 'Eliminar mis datos', 'Tu QR deja de servir. Tus votos quedan sin\u00a0tu\u00a0email.'), el('button', { className: 'auth-cancel', onclick: cerrar }, 'Cancelar')].flat());
 function mostrar(d, falla) {
-  // La hoja del QR no se cierra sola en la puerta: lo nuevo se pinta al cerrarla.
-  if ($('.qr-grande')) { luego = [d, falla]; return; } luego = null;
+  if ($('.qr-grande,.mi-cuenta')) { luego = [d, falla]; return; } luego = null;
   const huella = JSON.stringify([d, falla]); if (huella === ultimo) return; ultimo = huella;
   const q = qrcode(0, 'M'); q.addData(d.qr); q.make();
   const marco = qrDibujado(q.createSvgTag({ scalable: true, margin: 0 }), 'Tu QR para votar');
@@ -92,18 +100,17 @@ function mostrar(d, falla) {
   const votando = grandes[0]?.estado === 'abierta' && pendiente(grandes[0]);
   // Va con el QR, esté en la página o en su hoja.
   const extras = [d.correo && d.wallet && /iPhone/.test(navigator.userAgent) && aWallet(APPLE), d.correo && d.google && /Android/.test(navigator.userAgent) && aWallet(GOOGLE)].flat();
-  const verQR = () => {
-    const atras = [...app.children], cerrar = () => { h.remove(); for (const n of atras) n.inert = false; if (luego) mostrar(...luego); $('.mi-qr')?.focus({ preventScroll: true }); };
-    const h = el('div', { className: 'auth-sheet open', style: 'display:flex', onclick: e => e.target === h && cerrar(), onkeydown: e => e.key === 'Escape' && cerrar() }, el('div', { className: 'auth-sheet-inner qr-grande', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Tu QR', tabIndex: -1 },
-    el('h2', { className: 'auth-sheet-title' }, 'Tu QR'), el('p', { className: 'auth-sheet-sub' }, 'Mostralo en la entrada.'), marco.cloneNode(true), extras, el('button', { className: 'pv-btn-later', onclick: cerrar }, 'Cerrar')));
-    for (const n of atras) n.inert = true; app.append(h); h.firstElementChild.focus({ preventScroll: true }); };
+  const verQR = () => hoja('qr-grande', 'Tu QR', '.mi-qr', cerrar => [el('p', { className: 'auth-sheet-sub' }, 'Mostralo en la entrada.'), marco.cloneNode(true), ...extras, el('button', { className: 'pv-btn-later', onclick: cerrar }, 'Cerrar')].filter(Boolean));
   const miQR = votando && el('button', { className: 'mi-qr', onclick: verQR }, marco.cloneNode(true), el('span', {}, el('strong', {}, 'Tu QR'), el('span', {}, 'Mostralo en la entrada.')), icono('chevronR'));
+  // Al pie, lejos del QR: la billetera o, sin email, el camino para quien ya tenía un QR.
+  const pie = !d.correo ? [el('button', { className: 'auth-signout-btn', onclick: () => { inscripcion(); scrollTo(0, 0); } }, 'Ya tengo un QR')] : votando ? [] : extras.filter(Boolean);
+  conCuenta(d.correo, 'Cuenta', () => verCuenta(d.correo));
   pintar(encabezado(d.festival), miQR || '', vista(seccion('star', 'Voto del público'), el('div', { className: `bloque${votando ? ' votando' : ' con-qr'}` }, !votando && marco,
-    !votando && !(falla && d.funciones.length) && el('p', { className: 'texto con-corte guia' }, !d.correo ? 'Mostralo en la entrada.\nVotá después, desde\u00a0este\u00a0teléfono.' : d.funciones.length ? 'Mostralo en la entrada.\nAl terminar la función, votá desde acá.' : 'Mostralo en la entrada. Tu\u00a0obra aparece acá después.'),
+    !votando && !(falla && d.funciones.length) && el('p', { className: 'texto con-corte guia' }, !d.correo ? 'Es tu QR para votar, no\u00a0tu\u00a0boleta.\nMostralo en la puerta y\u00a0votá después, acá.' : d.funciones.length ? 'Mostralo en la entrada.\nAl terminar la función, votá desde acá.' : 'Mostralo en la entrada. Tu\u00a0obra aparece acá después.'),
     falla && franja('alert', falla, 'Mostramos lo último que se guardó.', 'amb'),
-    !guarda && franja('alert', 'Tu teléfono no guarda esta página', 'Sacale una captura a\u00a0tu\u00a0QR.', 'amb'), !votando && extras),
+    !guarda && franja('alert', 'Tu teléfono no guarda esta página', 'Sacale una captura a\u00a0tu\u00a0QR.', 'amb')),
     // Con obras de varios festivales, cada grupo lleva el nombre del suyo; con uno solo, ya está arriba.
-    [...new Set(enOrden.map(f => f.festival))].map(t => [!d.festival && t && seccion('film', t), enOrden.filter(f => f.festival === t).map(f => { const n = ficha(f, grandes.includes(f), estado(f), accion(f)); return votando && f === grandes[0] ? (n.classList.add('heroe'), ambiente(n, f)) : n; })]).flat(2), d.correo ? salidas(d.correo) : el('div', { className: 'salida' }, el('button', { className: 'auth-signout-btn', onclick: () => { inscripcion(); scrollTo(0, 0); } }, 'Ya tengo un QR'))));
+    [...new Set(enOrden.map(f => f.festival))].map(t => [!d.festival && t && seccion('film', t), enOrden.filter(f => f.festival === t).map(f => { const n = ficha(f, grandes.includes(f), estado(f), accion(f)); return votando && f === grandes[0] ? (n.classList.add('heroe'), ambiente(n, f)) : n; })]).flat(2), pie.length > 0 && el('div', { className: 'pie-pase' }, pie)));
 }
 // Un código pedido al votar se termina en la página de votar: acá siempre va el QR.
 const x = enEspera(); (x && !x.boleta) || (location.hash === '#entrar' && !cajon.leer('voto.sesion')) ? inscripcion() : entrar();

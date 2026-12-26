@@ -1,5 +1,5 @@
 // Las piezas mínimas de todas las páginas, con las clases y los dibujos de la app.
-import { ICONS } from '/src/view/components.js?v=fe7b098a4c2c';
+import { ICONS } from '/src/view/components.js?v=90e3d8cf25f1';
 export const $ = s => document.querySelector(s);
 // Arma nodos con textContent: nada de lo que llega del servidor se interpreta como HTML.
 export function el(etiqueta, props = {}, ...hijos) {
@@ -19,7 +19,7 @@ export const dibujo = (nombre, clase) => { const n = icono(nombre).firstElementC
 // La inicial de la cuenta, arriba a la derecha como en la app. Solo en las páginas que se abren con cuenta.
 let cuenta = null;
 export const conCuenta = (correo, nombre, abrir) => { cuenta = { correo, nombre, abrir }; };
-const botonCuenta = () => cuenta && el('button', { className: 'auth-btn signed-in', 'aria-label': cuenta.nombre, onclick: cuenta.abrir }, el('span', { className: 'auth-avatar' }, cuenta.correo[0].toUpperCase()));
+const botonCuenta = () => cuenta?.correo && el('button', { className: 'auth-btn signed-in', 'aria-label': cuenta.nombre, onclick: cuenta.abrir }, el('span', { className: 'auth-avatar' }, cuenta.correo[0].toUpperCase()));
 export const encabezado = (festival, fechas) => el('header', { className: 'topbar' }, el('div', { className: 'hdr' },
   el('div', { className: 'hdr-top' }, el('div', { className: 'hdr-wordmark' }, 'Otro', el('span', {}, 'festiv')), botonCuenta()),
   festival && el('div', { className: 'hdr-fest-bar' }, el('div', { className: 'hdr-fest-selector' }, el('div', { className: 'hdr-fest-left' },

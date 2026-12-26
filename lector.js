@@ -1,15 +1,15 @@
-import { abrePuerta as abre, cierraPuerta as cierra, cierraTarde } from './dominio/puerta.js?v=fe7b098a4c2c';
-import { $, el, franja, icono, encabezado, vista, seccion, vacio, cargando } from './vista/base.js?v=fe7b098a4c2c';
-import { pedir, alDia } from './datos/red.js?v=fe7b098a4c2c';
-import { alas, dia, hora } from './dominio/tiempo.js?v=fe7b098a4c2c';
-import { agrupar, varios } from './dominio/palabras.js?v=fe7b098a4c2c';
-import { cajon } from './datos/cajon.js?v=fe7b098a4c2c';
-import { olvidarVuelta } from './dominio/muestra.js?v=fe7b098a4c2c';
-import { para } from './dominio/qr.js?v=fe7b098a4c2c';
-import { cara, ficha } from './vista/obra.js?v=fe7b098a4c2c';
-import { cajaDelLector, CON_CUENTA, credencial, FESTIVAL } from './datos/acceso.js?v=fe7b098a4c2c';
-import { prepararCuenta } from './cuenta.js?v=fe7b098a4c2c';
-import { C } from './textos/cuenta.js?v=fe7b098a4c2c';
+import { abrePuerta as abre, cierraPuerta as cierra, cierraTarde } from './dominio/puerta.js?v=90e3d8cf25f1';
+import { $, el, franja, icono, encabezado, vista, seccion, vacio, cargando } from './vista/base.js?v=90e3d8cf25f1';
+import { pedir, alDia } from './datos/red.js?v=90e3d8cf25f1';
+import { alas, dia, hora } from './dominio/tiempo.js?v=90e3d8cf25f1';
+import { agrupar, varios } from './dominio/palabras.js?v=90e3d8cf25f1';
+import { cajon } from './datos/cajon.js?v=90e3d8cf25f1';
+import { olvidarVuelta } from './dominio/muestra.js?v=90e3d8cf25f1';
+import { para } from './dominio/qr.js?v=90e3d8cf25f1';
+import { cara, ficha } from './vista/obra.js?v=90e3d8cf25f1';
+import { cajaDelLector, CON_CUENTA, credencial, FESTIVAL } from './datos/acceso.js?v=90e3d8cf25f1';
+import { prepararCuenta } from './cuenta.js?v=90e3d8cf25f1';
+import { C } from './textos/cuenta.js?v=90e3d8cf25f1';
 const app = $('#app'), K = cajaDelLector(), festival = prepararCuenta('voluntario', async () => { await subir(); return g.cola.length; }), cabeza = () => encabezado(festival);
 // tarde: las funciones que empezaron tarde y se siguen escaneando. perdidas: las que subieron cuando ya no contaban.
 const g = { cola: [], vistos: {}, tarde: {}, perdidas: null, ...JSON.parse(cajon.leer(K) || '{}') };
@@ -50,8 +50,8 @@ async function subirCola() {
 }
 // Qué ve el voluntario en cada lectura: color, dibujo, resultado y qué hacer. Nunca el correo: el QR no lo lleva.
 const AYUDA = 'Si no lee, que suba el brillo.', LECTURA = {
-  ok: ['ok', 'check', 'Registrado', 'Puede entrar.'], ya: ['ya', 'checkDoble', 'Ya registrado', 'Puede entrar.'],
-  ajeno: ['raro', 'alert', 'Este QR no es para votar', 'Puede entrar, pero no vota.'], lleno: ['no', 'alert', 'No se guardó', 'Escanealo con otro teléfono.'] };
+  ok: ['ok', 'check', 'Registrado', 'Su voto queda habilitado.'], ya: ['ya', 'checkDoble', 'Ya registrado', 'No hace falta otra vez.'],
+  ajeno: ['raro', 'alert', 'Este QR no es para votar', 'Pedile el de «Voto del público».'], lleno: ['no', 'alert', 'No se guardó', 'Escanealo con otro teléfono.'] };
 // Se dice durante un día: quien escaneó tiene que saberlo, y avisarle a quien coordina.
 const perdidas = () => g.perdidas && Date.now() - g.perdidas.t < 864e5 && `${varios(g.perdidas.n, 'entrada llegó tarde y\u00a0no\u00a0cuenta', 'entradas llegaron tarde y\u00a0no\u00a0cuentan')}. Avisale a\u00a0quien coordina.`;
 // Por qué no abre la cámara, y qué hacer.
@@ -59,7 +59,7 @@ const SIN_CAMARA = { NotAllowedError: ['Permití usar la cámara', 'Está en los
   NotReadableError: ['La cámara está ocupada', 'Cerrá las otras apps que la usan.'], AbortError: ['La cámara está ocupada', 'Cerrá las otras apps que la usan.'],
   vieja: ['Acá no se puede usar la cámara', 'Abrí esta página en Safari o\u00a0Chrome.'], otra: ['La cámara no abrió', 'Cerrá la página y\u00a0volvé a abrirla.'] };
 function estado() {
-  const n = $('#cuenta'), p = $('#pendientes'); if (n && funcion) n.replaceChildren(el('strong', {}, Object.keys(g.vistos[funcion.id] || {}).length), ' Entraron');
+  const n = $('#cuenta'), p = $('#pendientes'); if (n && funcion) n.replaceChildren(el('strong', {}, Object.keys(g.vistos[funcion.id] || {}).length), ' Leídos acá');
   // Con la cámara abierta, lo que sube enseguida no se avisa: con cada persona aparecía y se iba.
   const demora = g.cola.length > 0 && (!funcion || ahora() - g.cola[0].hora > 8e3);
   if (p) p.replaceChildren(...[demora && franja('clock', `Sin subir: ${g.cola.length}`, 'No cerrés esta página.', 'amb'), perdidas() && franja('alert', ...perdidas().split('. '), 'red')].filter(Boolean));
@@ -102,7 +102,7 @@ async function escanear(f) {
   // Un solo plazo: si la pantalla ya volvió a «Apuntá al QR», la próxima lectura es nueva. Con dos plazos, un QR mostrado otra vez repetía «Registrado».
   const PULSO = 1500; let actual = ''; const ultima = new Map(), dicho = new Map();
   const mostrar = (t, r, cuando) => { const [cl, dibujo, titulo, sub] = LECTURA[r]; actual = t; dicho.set(t, [r, cuando]);
-    marco.className = `camara ${cl}`; sello.replaceChildren(icono(dibujo)); aviso.textContent = titulo; pista.textContent = cuando ? `Registrado ${alas(cuando)}. ${sub}` : sub; };
+    marco.className = `camara ${cl}`; sello.replaceChildren(icono(dibujo)); aviso.textContent = titulo; pista.textContent = cuando ? `Registrado ${alas(cuando)}.` : sub; };
   while (viva) {
     await new Promise(r => setTimeout(r, 120));
     // Manda lo último que dijo el servidor: si le quitaron la función o le cambiaron la hora, la cámara se entera.
