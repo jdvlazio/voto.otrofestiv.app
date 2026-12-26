@@ -1,8 +1,8 @@
 // Cómo se nombra una función o lo que cubre un voluntario, igual en todas las vistas.
-import { alas, alMedio, dia, diaCorto, fecha, hora, numero } from '../../dominio/tiempo.js?v=e2bd8a7ee4b1';
-import { mayus } from '../../dominio/palabras.js?v=e2bd8a7ee4b1';
-import { quitadas, sumadas, vencida } from '../../dominio/jornada.js?v=e2bd8a7ee4b1';
-import { funciones, T } from '../../textos/coordinador.js?v=e2bd8a7ee4b1';
+import { alas, alMedio, dia, diaCorto, fecha, hora, numero } from '../../dominio/tiempo.js?v=fe7b098a4c2c';
+import { mayus } from '../../dominio/palabras.js?v=fe7b098a4c2c';
+import { quitadas, sumadas, vencida } from '../../dominio/jornada.js?v=fe7b098a4c2c';
+import { funciones, T } from '../../textos/coordinador.js?v=fe7b098a4c2c';
 export const cuando = (t, j) => `${fecha(t) === j.hoy ? '' : `${dia(t)}, `}${alas(t)}`;
 export const nombrar = f => `${f.titulo}, ${f.sala}, ${hora(f.inicio)}`;
 export const cuandoDonde = f => `${mayus(dia(f.inicio))} · ${hora(f.inicio)} · ${f.sala}`;

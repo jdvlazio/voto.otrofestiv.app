@@ -2,7 +2,7 @@
 //
 // ESTADO: importado por src/main.js (Step 1). Fuente única de verdad para
 //   constantes de configuración + datos de festival. main.js hace
-//   `import { … } from './config.js?v=e2bd8a7ee4b1'` y ya no define estas constantes.
+//   `import { … } from './config.js?v=fe7b098a4c2c'` y ya no define estas constantes.
 //
 // CONTENIDO:
 //   - Infra estática: URLs TMDB, constantes de scheduling, taxonomía de
@@ -22,7 +22,7 @@
 //   #85B7EB ya ganaba, se eliminó la 1ª muerta sin cambio de render.)
 
 // ── TMDB (URLs estáticas) ────────────────────────────────────────────────────
-import { aplicarFichas, fichasGuardadas } from './fichas.js?v=e2bd8a7ee4b1';
+import { aplicarFichas, fichasGuardadas } from './fichas.js?v=fe7b098a4c2c';
 
 export const TMDB_IMG = "https://image.tmdb.org/t/p/w185";
 export const TMDB_API_BASE = 'https://api.themoviedb.org/3';

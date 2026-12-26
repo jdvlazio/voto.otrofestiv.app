@@ -1,5 +1,5 @@
 // Función equivocada: qué se puede corregir según lo ya elegido. Puro.
-import { MINUTO } from './tiempo.js?v=e2bd8a7ee4b1';
+import { MINUTO } from './tiempo.js?v=fe7b098a4c2c';
 export const PASOS = ['vol', 'de', 'a', 'desde', 'hasta'];
 export function correccion(corregibles, elegido) {
   const deQuien = corregibles.filter(x => x.voluntario === elegido.vol), opciones = deQuien.filter(x => x.de === elegido.de && x.a), par = opciones.find(x => x.a === elegido.a);

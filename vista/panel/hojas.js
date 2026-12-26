@@ -1,15 +1,15 @@
 // Las hojas de quien coordina. Cada una hace una sola tarea; si lo que mostraba ya no existe, se cierra.
-import { dibujo, el } from '../base.js?v=e2bd8a7ee4b1';
-import { ponerHoja } from '../capas.js?v=e2bd8a7ee4b1';
-import { EMAIL } from '../ingreso.js?v=e2bd8a7ee4b1';
-import { ficha } from '../obra.js?v=e2bd8a7ee4b1';
-import { alFinal, bloque, discreto, fila, listado, opcion, parrafo, peligro, pill, primario, qr, secundario } from '../piezas.js?v=e2bd8a7ee4b1';
-import { fecha, hora } from '../../dominio/tiempo.js?v=e2bd8a7ee4b1';
-import { nombrePropio, sinRepetir } from '../../dominio/palabras.js?v=e2bd8a7ee4b1';
-import { cubre, equipoDe, otraAEsaHora, paso, vencida, viva } from '../../dominio/jornada.js?v=e2bd8a7ee4b1';
-import { correccion } from '../../dominio/correccion.js?v=e2bd8a7ee4b1';
-import { entradas, escaneados, T } from '../../textos/coordinador.js?v=e2bd8a7ee4b1';
-import { cuando, cuandoDonde, diaChico, diaEntero, ingreso, loQueCubre } from './nombres.js?v=e2bd8a7ee4b1';
+import { dibujo, el } from '../base.js?v=fe7b098a4c2c';
+import { ponerHoja } from '../capas.js?v=fe7b098a4c2c';
+import { EMAIL } from '../ingreso.js?v=fe7b098a4c2c';
+import { ficha } from '../obra.js?v=fe7b098a4c2c';
+import { alFinal, bloque, discreto, fila, listado, opcion, parrafo, peligro, pill, primario, qr, secundario } from '../piezas.js?v=fe7b098a4c2c';
+import { fecha, hora } from '../../dominio/tiempo.js?v=fe7b098a4c2c';
+import { nombrePropio, sinRepetir } from '../../dominio/palabras.js?v=fe7b098a4c2c';
+import { cubre, equipoDe, otraAEsaHora, paso, vencida, viva } from '../../dominio/jornada.js?v=fe7b098a4c2c';
+import { correccion } from '../../dominio/correccion.js?v=fe7b098a4c2c';
+import { confirmaron, entradas, escaneados, T } from '../../textos/coordinador.js?v=fe7b098a4c2c';
+import { cuando, cuandoDonde, diaChico, diaEntero, ingreso, loQueCubre } from './nombres.js?v=fe7b098a4c2c';
 
 const rotulo = t => el('div', { className: 'av-sheet-lbl' }, t), opciones = (...n) => el('div', { className: 'opciones' }, ...n);
 
@@ -86,7 +86,8 @@ function funcion({ j, hoja, obras }, a, poner) {
     return fila({ titulo: v.nombre, metas: [otra && T.seCruza(hora(otra.inicio), otra.sala), ingreso(v)],
       fin: abierta && alFinal(pill(si ? T.quitar : T.asignar, () => a.asignar(f0, v, !si), { pide: !si && !otra, nombre: si ? T.quitarA(v.nombre) : T.asignarA(v.nombre) })) }); };
   poner(f.titulo, null, ficha({ ...f, id: f0.id }, true),
-    viva(f0) && bloque(parrafo(escaneados(f0.escaneos, f0.sillas)), !j.cerrada && secundario(f0.sillas ? T.cambiarSillas : T.ponerSillas, () => a.abrirSillas(f0))),
+    viva(f0) && bloque(parrafo(escaneados(f0.escaneos, f0.sillas)),
+      f0.escaneos > 0 && Number.isInteger(f0.confirmados) && parrafo(confirmaron(f0.confirmados)), !j.cerrada && secundario(f0.sillas ? T.cambiarSillas : T.ponerSillas, () => a.abrirSillas(f0))),
     listado('user', T.voluntarios, estan.length || null, undefined, estan.length ? estan.map(v => uno(v, true)) : [parrafo(T.sinVoluntario)]),
     abierta && pueden.length > 0 && listado('plus', T.masVoluntarios, null, null, [...pueden].sort((x, y) => !!otraAEsaHora(x, f0, j.porVenir) - !!otraAEsaHora(y, f0, j.porVenir)).map(v => uno(v, false))),
     el('div', { className: 'pie' }, abierta && bloque(secundario(T.invitarVoluntario, () => a.abrir({ t: 'invitar', funcion: f0.id, de: hoja }))), discreto(T.cerrar, a.cerrar)));

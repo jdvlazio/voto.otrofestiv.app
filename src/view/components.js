@@ -10,11 +10,11 @@
 //   savedAgenda,DAY_KEYS). DAY_ABBR/DAY_NUM: objetos mutados por loadFestival via
 //   el binding importado (mutacion de objeto, OK en ESM).
 
-import { FESTIVAL_CONFIG, SECTION_COLORS, SECTION_EN, ARCHETYPE_COLORS, SECTION_ARCHETYPES } from "../config.js?v=e2bd8a7ee4b1";
-import { toMin } from "../domain/time.js?v=e2bd8a7ee4b1";
-import { _djb2, _mulberry32 } from "../domain/film.js?v=e2bd8a7ee4b1";
-import { t } from "../i18n/i18n.js?v=e2bd8a7ee4b1";
-import { state } from "../state/state.js?v=e2bd8a7ee4b1";
+import { FESTIVAL_CONFIG, SECTION_COLORS, SECTION_EN, ARCHETYPE_COLORS, SECTION_ARCHETYPES } from "../config.js?v=fe7b098a4c2c";
+import { toMin } from "../domain/time.js?v=fe7b098a4c2c";
+import { _djb2, _mulberry32 } from "../domain/film.js?v=fe7b098a4c2c";
+import { t } from "../i18n/i18n.js?v=fe7b098a4c2c";
+import { state } from "../state/state.js?v=fe7b098a4c2c";
 
 export function makeProgramPoster(state, title, duration, section, opts){
   const {FILMS, _lang} = state.snapshot();

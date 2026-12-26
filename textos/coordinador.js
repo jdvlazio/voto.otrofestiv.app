@@ -1,12 +1,13 @@
 // Todo lo que lee quien coordina. Ningún texto se escribe en la vista ni en las acciones: guardián [voto-textos].
 // \u00a0 y \n marcan dónde se corta la línea: antes de una preposición o conjunción, nunca después.
-import { varios } from '../dominio/palabras.js?v=e2bd8a7ee4b1';
+import { varios } from '../dominio/palabras.js?v=fe7b098a4c2c';
 
 export const entradas = n => varios(n, 'entrada', 'entradas');
 export const funciones = n => varios(n, 'función', 'funciones');
 export const obras = n => varios(n, 'obra', 'obras');
 export const votos = n => varios(n, 'voto', 'votos');
 export const escaneados = (n, sillas) => n ? `${varios(n, 'QR escaneado', 'QR escaneados')}${sillas ? ` de\u00a0${varios(sillas, 'silla', 'sillas')}` : ''}` : 'Ningún QR escaneado';
+export const confirmaron = n => n ? varios(n, 'confirmó su email', 'confirmaron su email') : 'Nadie confirmó su email';
 
 export const VISTAS = { funciones: 'Funciones', voluntarios: 'Equipo', publico: 'Público', acta: 'Acta' };
 export const GRUPOS = { entrando: 'Entrando ahora', proximas: 'Próximas', terminadas: 'Terminadas', canceladas: 'Canceladas' };

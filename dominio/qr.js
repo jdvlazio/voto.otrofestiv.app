@@ -1,6 +1,6 @@
 // Cómo es un QR del público. Una sola definición para quien lo arma, la tarjeta de Wallet y quien lo lee: con dos, un día dejan de coincidir.
 // Un QR entregado vive meses en la billetera de alguien y no se puede corregir: si este formato cambia, el anterior tiene que seguir leyéndose.
-import { deAca } from './muestra.js?v=e2bd8a7ee4b1';
+import { deAca } from './muestra.js?v=fe7b098a4c2c';
 export const armar = codigo => `OV2|k1|${codigo}`;
 // Largo fijo: en un teléfono que no puede revisar la firma, un QR enorme trababa lo que faltaba subir.
 export function leer(t) {

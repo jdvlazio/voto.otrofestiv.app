@@ -1,9 +1,9 @@
-import { editorialFrame, posterAmbient } from '/src/view/helpers.js?v=e2bd8a7ee4b1';
-import { _posterForma, _sectionColor, makeMesaDeLuzSVG } from '/src/view/components.js?v=e2bd8a7ee4b1';
-import { el, icono, svg } from './base.js?v=e2bd8a7ee4b1';
-import { dia, hora } from '../dominio/tiempo.js?v=e2bd8a7ee4b1';
-import { mayus, pegar, sinEmoji } from '../dominio/palabras.js?v=e2bd8a7ee4b1';
-import { cambioDia, cambioHora, cambioSala } from '../dominio/jornada.js?v=e2bd8a7ee4b1';
+import { editorialFrame, posterAmbient } from '/src/view/helpers.js?v=fe7b098a4c2c';
+import { _posterForma, _sectionColor, makeMesaDeLuzSVG } from '/src/view/components.js?v=fe7b098a4c2c';
+import { el, icono, svg } from './base.js?v=fe7b098a4c2c';
+import { dia, hora } from '../dominio/tiempo.js?v=fe7b098a4c2c';
+import { mayus, pegar, sinEmoji } from '../dominio/palabras.js?v=fe7b098a4c2c';
+import { cambioDia, cambioHora, cambioSala } from '../dominio/jornada.js?v=fe7b098a4c2c';
 // La obra se dibuja como en la app: su afiche; un programa de cortos, con los afiches de sus obras; un fotograma, enmarcado; y sin nada de eso, la boleta con el título.
 // Los dibujos se guardan: al refrescar la pantalla los afiches no parpadean.
 const dibujos = new Map(), boletaDe = (f, clase, titulo) => el('img', { className: clase, alt: '', src: _posterForma({ forma: 'boleta', title: titulo, accent: _sectionColor(f.seccion) }) });

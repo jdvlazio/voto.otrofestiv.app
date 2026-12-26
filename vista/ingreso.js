@@ -1,5 +1,5 @@
 // Hoja de entrada de la app (.auth-sheet): se abre sobre la vista. Un solo campo y un solo botón; mientras espera, no se puede tocar dos veces.
-import { el } from './base.js?v=e2bd8a7ee4b1';
+import { el } from './base.js?v=fe7b098a4c2c';
 // Un email: teclado con @, sin mayúsculas ni corrector. No es type=email: en ese tipo el teléfono no deja corregir dónde va la barrita de escritura.
 export const EMAIL = { type: 'text', inputMode: 'email', autocapitalize: 'none', autocorrect: 'off', spellcheck: false };
 export const hojaDeIngreso = (titulo, sub, alEnviar, campo, error, boton, ...fin) => {

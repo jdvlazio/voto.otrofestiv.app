@@ -1,7 +1,7 @@
 // El festival visto por quien coordina: qué se abre, qué falta y quién cubre. Puro: recibe los datos y lo elegido, devuelve la cuenta.
-import { fecha } from './tiempo.js?v=e2bd8a7ee4b1';
-import { porNombre } from './palabras.js?v=e2bd8a7ee4b1';
-import { abrePuerta, cierraPuerta, cierraTarde } from './puerta.js?v=e2bd8a7ee4b1';
+import { fecha } from './tiempo.js?v=fe7b098a4c2c';
+import { porNombre } from './palabras.js?v=fe7b098a4c2c';
+import { abrePuerta, cierraPuerta, cierraTarde } from './puerta.js?v=fe7b098a4c2c';
 
 const unicos = lista => [...new Set(lista)];
 
@@ -11,8 +11,8 @@ export function juntar(antes, r) {
   if (r.igual) return { ...antes, ahora: r.ahora };
   if (!r.cuentas) return r;
   const funciones = antes.funciones.map(f => {
-    const [escaneos, por_revisar, motivo] = r.cuentas[f.id] ?? [0, 0, f.cancelada ? 'cancelada' : 'sin escaneos'];
-    return { ...f, escaneos, por_revisar, motivo };
+    const [escaneos, por_revisar, motivo, confirmados] = r.cuentas[f.id] ?? [0, 0, f.cancelada ? 'cancelada' : 'sin escaneos', 0];
+    return { ...f, escaneos, por_revisar, motivo, confirmados };
   });
   return { ...r, funciones };
 }
