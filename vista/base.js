@@ -1,5 +1,5 @@
 // Las piezas mínimas de todas las páginas, con las clases y los dibujos de la app.
-import { ICONS } from '/src/view/components.js?v=1bb8a5b52892';
+import { ICONS } from '/src/view/components.js?v=e2bd8a7ee4b1';
 export const $ = s => document.querySelector(s);
 // Arma nodos con textContent: nada de lo que llega del servidor se interpreta como HTML.
 export function el(etiqueta, props = {}, ...hijos) {
@@ -25,6 +25,7 @@ export const encabezado = (festival, fechas) => el('header', { className: 'topba
   festival && el('div', { className: 'hdr-fest-bar' }, el('div', { className: 'hdr-fest-selector' }, el('div', { className: 'hdr-fest-left' },
     el('div', { className: 'hdr-fest-dot' }), el('div', { className: 'hdr-fest-namedate' }, el('span', { className: 'hdr-fest-name' }, festival)),
     fechas && el('span', { className: 'hdr-fest-dates' }, fechas))))));
+export const franja = (ic, titulo, sub, tono = '') => el('div', { className: `franja ${tono}`, role: 'status' }, icono(ic), el('div', {}, el('strong', {}, titulo), sub && el('span', {}, sub)));
 export const vista = (...n) => el('div', { className: 'ag-view visible' }, ...n);
 export const seccion = (nombre, titulo, ...fin) => el('h2', { className: 'sec-hdr' }, dibujo(nombre), titulo, ...fin);
 export const vacio = (arriba, titulo, sub, ...fin) => el('div', { className: 'empty-state-hero' }, typeof arriba === 'string' ? icono(arriba, 'empty-state-icon') : arriba,

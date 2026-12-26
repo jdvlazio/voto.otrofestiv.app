@@ -1,46 +1,31 @@
-import { qrDibujado, $, el, encabezado, vista, seccion, vacio, cargando } from './vista/base.js?v=1bb8a5b52892';
-import { pedir, alDia } from './datos/red.js?v=1bb8a5b52892';
-import { alas, desde, dia } from './dominio/tiempo.js?v=1bb8a5b52892';
-import { parecido } from './dominio/correo.js?v=1bb8a5b52892';
-import { cajon } from './datos/cajon.js?v=1bb8a5b52892';
-import { ficha, confirmado, porConfirmar, notaChica, SIN_CONFIRMAR } from './vista/obra.js?v=1bb8a5b52892';
-import { EMAIL, hojaDeIngreso as hoja } from './vista/ingreso.js?v=1bb8a5b52892';
-import { control } from './robots.js?v=1bb8a5b52892';
-import qrcode from '/qrcode.js?v=1bb8a5b52892';
-const app = $('#app'); let correo = '', ultimo = '', pidiendo = false, seguro = '';
-const enviar = (r, b, plazo) => pedir(r, b, plazo).catch(e => ({ error: e.servidor ? 'servidor' : 'red' })), SIN_RED = 'Sin conexión. Intentá de nuevo.', NO_SE_PUDO = 'No se pudo. Intentá de nuevo.';
-const noSalio = e => e === 'red' ? SIN_RED : NO_SE_PUDO, chico = (t, onclick) => el('button', { type: 'button', className: 'auth-cancel', onclick }, t);
-// Si el teléfono no deja guardar, al cerrar la página se pierde el QR: se dice, y los enlaces de votar no piden la sesión.
+import { qrDibujado, franja, icono, $, el, encabezado, vista, seccion, vacio, cargando } from './vista/base.js?v=e2bd8a7ee4b1';
+import { pedir, alDia } from './datos/red.js?v=e2bd8a7ee4b1';
+import { conEmail, enEspera, enviar, noSalio, olvidarNueva, rescatar } from './email.js?v=e2bd8a7ee4b1';
+import { alas, desde, dia } from './dominio/tiempo.js?v=e2bd8a7ee4b1';
+import { cajon } from './datos/cajon.js?v=e2bd8a7ee4b1';
+import { ficha, ambiente, confirmado, notaChica, SIN_CONFIRMAR } from './vista/obra.js?v=e2bd8a7ee4b1';
+import qrcode from '/qrcode.js?v=e2bd8a7ee4b1';
+const app = $('#app'); let ultimo = '', pidiendo = false, luego = null; // luego: lo que llegó con la hoja «Tu QR» abierta
+// Si el teléfono no deja guardar, al cerrar la página se pierde el QR: se pide el email antes, y los enlaces de votar no piden la sesión.
 const guarda = cajon.poner('voto.guarda', '1');
-// La página se recarga sola mientras la persona busca el código en su email: por diez minutos vuelve a la misma pantalla.
-const ESPERA = 'voto.codigo', enEspera = () => { try { const x = JSON.parse(cajon.leer(ESPERA) || 'null'); return Date.now() - x?.t < 6e5 && x.correo; } catch { return null; } };
-const falta = m => m > 60 ? `${Math.ceil(m / 60)} h` : `${m} min`;
 const pintar = (...n) => app.replaceChildren(...n);
+const sinRed = (falla, otra) => pintar(encabezado(), vacio('alert', falla, null, el('button', { className: 'empty-state-cta', onclick: otra }, 'Reintentar')));
 
-function inscripcion(error, ...mas) {
-  cajon.poner(ESPERA, '');
-  const humano = control(si => { const b = $('.auth-send-btn'); if (b) b.disabled = si; });
-  const campo = el('input', { className: 'auth-email-inp', ...EMAIL, autocomplete: 'email', placeholder: 'Tu email', required: true, value: correo, 'aria-label': 'Tu email' });
-  pintar(encabezado(), hoja('Tu voto cuenta.', 'Un solo QR para todos los festivales.', async () => { correo = campo.value;
-    // Un email parecido a uno conocido se pregunta una vez; si está bien así, el segundo toque lo envía.
-    const quiso = seguro !== correo && parecido(correo); seguro = correo;
-    if (quiso) return inscripcion(`¿Quisiste decir ${quiso}?`, chico('Sí, corregir', () => { correo = quiso; inscripcion(); }));
-    const robots = await humano.prueba();
-    const r = robots === null ? { error: navigator.onLine ? 'robot' : 'red' } : await enviar('codigo', { correo, robots }); humano.quitar();
-    r.ok ? codigo() : r.error === 'espera' ? codigo(`Ya te enviamos un código. Podés pedir otro en ${r.segundos} s.`) : r.error === 'limite' ? r.vigente ? codigo(`Usá el último código enviado. Podés pedir otro en ${falta(r.minutos)}.`) : inscripcion(`No podemos enviarte un código ahora. Probá en ${falta(r.minutos)}.`) : inscripcion(['red', 'servidor', 'robot', 'envio'].includes(r.error) ? noSalio(r.error) : 'Revisá tu email.'); }, [campo, humano.caja], error, 'Enviar código',
-  ...mas, el('p', { className: 'texto' }, 'Solo usamos tu email para\u00a0tu voto.')));
+// Con el email, para quien ya tenía un QR o acaba de cerrar sesión. Desde ahí se vuelve al de este teléfono, o se saca uno.
+const inscripcion = () => conEmail({ titulo: 'Tu voto cuenta.', sub: 'Un solo QR para todos los festivales.', boton: 'Entrar', alEntrar: async x => { ultimo = ''; const d = await enviar('pase', { sesion: x, abiertas: !guarda }); if (d.qr) cajon.poner('voto.pase', JSON.stringify(d)); return pase(x); },
+  volver: guarda && [cajon.leer('voto.sesion') ? 'Volver a mi QR' : 'Sacar un QR nuevo', () => { ultimo = ''; entrar(); }] });
+// La primera vez no se pide nada: la página se abre con su QR. El email se confirma al votar.
+async function nuevo() {
+  pintar(encabezado(), cargando());
+  // Con dos pestañas abiertas a la vez, las dos muestran el mismo; y si mientras tanto se entró con el email, vale esa sesión.
+  const sacar = async () => { const ya = cajon.leer('voto.sesion'); if (ya) return { sesion: ya }; const r = await enviar('nuevo', {}), otra = cajon.leer('voto.sesion'); if (otra) return { sesion: otra }; if (r.sesion) cajon.poner('voto.sesion', r.sesion); return r; };
+  const r = await (navigator.locks ? navigator.locks.request('voto.nuevo', sacar) : sacar());
+  if (r.sesion) return pase(r.sesion);
+  // Si el servidor no puede entregarlo así (demasiados desde una misma red), queda el camino con email.
+  r.error === 'red' ? sinRed('Sin conexión', nuevo) : r.error === 'servidor' ? sinRed('Algo salió mal', nuevo) : inscripcion();
 }
-function codigo(error) {
-  cajon.poner(ESPERA, JSON.stringify({ correo, t: Date.now() }));
-  const campo = el('input', { className: 'pin-display auth-email-inp', inputMode: 'numeric', autocomplete: 'one-time-code', oninput: () => { campo.value = campo.value.replace(/\D/g, '').slice(0, 6); }, required: true, 'aria-label': 'Código' });
-  // Con señal lenta se espera más: soltarlo antes de la respuesta obligaba a escribirlo otra vez.
-  pintar(encabezado(), hoja('Ingresá el código', `Lo enviamos a\u00a0${correo}. Si no lo ves, buscalo en spam.`, async () => { const r = await enviar('entrar', { correo, codigo: campo.value }, 30e3);
-    if (r.error === 'intentos') return inscripcion('Demasiados intentos. Pedí otro código.');
-    if (!r.sesion) return codigo(r.error === 'codigo' ? 'Código incorrecto o expirado. Intentá de nuevo.' : noSalio(r.error)); cajon.poner(ESPERA, ''); cajon.poner('voto.pase', ''); ultimo = ''; cajon.poner('voto.sesion', r.sesion); pase(r.sesion); }, campo, error, 'Entrar',
-  chico('No me llegó', () => inscripcion('Revisá que tu email esté bien escrito.'))));
-  campo.focus();
-}
-const olvidar = () => { ultimo = ''; correo = ''; cajon.poner('voto.pase', ''); cajon.poner('voto.sesion', ''); inscripcion(); scrollTo(0, 0); };
+const entrar = () => { const x = cajon.leer('voto.sesion'); x ? pase(x) : guarda ? nuevo() : inscripcion(); };
+const olvidar = () => { ultimo = ''; olvidarNueva(); cajon.poner('voto.pase', ''); cajon.poner('voto.sesion', ''); inscripcion(); scrollTo(0, 0); };
 // Sin señal, lo guardado se lee con la hora de ahora: lo que ya abrió se puede votar, y lo que cerró no.
 const alaHora = d => ({ ...d, funciones: d.funciones.map(f => f.estado !== 'espera' && f.estado !== 'abierta' ? f : { ...f, estado: Date.now() < +new Date(f.abre) ? 'espera' : Date.now() < +new Date(f.cierra) ? 'abierta' : 'cerrada' }) });
 async function pase(sesion) {
@@ -49,15 +34,18 @@ async function pase(sesion) {
   let d, falla; pidiendo = true; try { d = await pedir('pase', { sesion, abiertas: !guarda }); } catch (e) { falla = e.servidor ? 'Algo salió mal' : 'Sin conexión'; } finally { pidiendo = false; }
   // Se cerró la sesión mientras llegaba la respuesta: no se vuelve a guardar nada.
   if (cajon.leer('voto.sesion') !== sesion) return;
-  if (!d) return hay ? mostrar(alaHora(guardado), falla) : pintar(encabezado(), vacio('alert', falla, null, el('button', { className: 'empty-state-cta', onclick: () => pase(sesion) }, 'Reintentar')));
-  // Solo una sesión que el servidor ya no reconoce vuelve a pedir el email.
-  if (d.error) return olvidar();
+  if (!d) return hay ? mostrar(alaHora(guardado), falla) : sinRed(falla, () => pase(sesion));
+  // Solo una sesión que el servidor ya no reconoce vuelve a empezar: con el email si lo tenía, con otro QR si no.
+  if (d.error) {
+    const otra = await rescatar(); if (otra) return pase(otra); if (otra === null) return hay ? mostrar(alaHora(guardado), 'Sin conexión') : sinRed('Sin conexión', () => pase(sesion));
+    if (guardado?.correo !== '') return olvidar(); ultimo = ''; cajon.poner('voto.pase', ''); cajon.poner('voto.sesion', ''); return nuevo();
+  }
   cajon.poner('voto.pase', JSON.stringify(d)); mostrar(d);
 }
 // Apple en iPhone, Google en Android. Las insignias son los archivos originales (español de Latinoamérica): no se redibujan, no se recolorean ni se atenúan.
 const APPLE = ['wallet', '/agregar-a-apple-wallet.svg', 'Agregar a Apple Wallet', 151], GOOGLE = ['google', '/agregar-a-google-wallet.svg', 'Agregar a la Billetera de Google', 209];
 const aWallet = ([ruta, src, alt, width]) => { const aviso = el('p', { className: 'auth-msg', role: 'alert' }); return [el('button', { className: 'insignia', onclick: async e => { const b = e.currentTarget; b.disabled = true; aviso.textContent = '';
-  const r = await enviar(ruta, { sesion: cajon.leer('voto.sesion') }); b.disabled = false; r.enlace ? location.href = r.enlace : aviso.textContent = r.error === 'red' ? SIN_RED : NO_SE_PUDO; } }, el('img', { src, alt, width, height: 48 })), aviso]; };
+  const r = await enviar(ruta, { sesion: cajon.leer('voto.sesion') }); b.disabled = false; r.enlace ? location.href = r.enlace : aviso.textContent = noSalio(r.error); } }, el('img', { src, alt, width, height: 48 })), aviso]; };
 // Dos toques, como «Eliminar cuenta» en la app. Sin red no se cierra: en la puerta, la persona quedaría sin pase y sin forma de volver a entrar.
 const armado = {};
 function dosToques(ruta, className, nombre, seguroQue) {
@@ -69,8 +57,10 @@ function dosToques(ruta, className, nombre, seguroQue) {
   const pintarlo = () => { const falta = (armado[ruta] || 0) + 4000 - Date.now(); b.textContent = falta > 0 ? 'Tocá de nuevo para confirmar' : nombre; if (seguroQue) aviso.textContent = falta > 0 ? seguroQue : ''; if (falta > 0) setTimeout(pintarlo, falta + 20); };
   pintarlo(); return [b, aviso];
 }
-const salidas = () => el('div', { className: 'salida' }, dosToques('salir', 'auth-signout-btn', 'Cerrar sesión'), dosToques('olvidar', 'auth-delete-btn', 'Eliminar mis datos', 'Tu QR deja de servir. Tus votos quedan sin\u00a0tu\u00a0email.'));
+const salidas = correo => el('div', { className: 'salida' }, el('p', { className: 'texto quien' }, correo), dosToques('salir', 'auth-signout-btn', 'Cerrar sesión'), dosToques('olvidar', 'auth-delete-btn', 'Eliminar mis datos', 'Tu QR deja de servir. Tus votos quedan sin\u00a0tu\u00a0email.'));
 function mostrar(d, falla) {
+  // La hoja del QR no se cierra sola en la puerta: lo nuevo se pinta al cerrarla.
+  if ($('.qr-grande')) { luego = [d, falla]; return; } luego = null;
   const huella = JSON.stringify([d, falla]); if (huella === ultimo) return; ultimo = huella;
   const q = qrcode(0, 'M'); q.addData(d.qr); q.make();
   const marco = qrDibujado(q.createSvgTag({ scalable: true, margin: 0 }), 'Tu QR para votar');
@@ -82,28 +72,40 @@ function mostrar(d, falla) {
   const enOrden = [...grandes, ...obras.filter(f => !grandes.includes(f))];
   const linea = t => el('p', { className: 'texto' }, t), boton = (f, clase, t) => el('button', { className: clase, onclick: () => { location.href = `/votar.html#${f.boleta}`; } }, t);
   // Entrada por revisar: se vota igual, y el voto cuenta si la coordinación la acepta.
-  const cuenta = () => el('p', { className: 'texto con-corte' }, SIN_CONFIRMAR);
   const suya = f => f.programa ? linea(`Votaste ${f.programa.votadas} de ${f.programa.obras} obras`) : notaChica(f.puntaje);
   const dudosa = f => f.entrada === 'revisar' && !f.en_otra, anulado = f => f.corregida && !votada(f) && f.estado !== 'cerrada';
-  const estado = f => f.estado === 'cancelada' ? [linea('Función cancelada')]
+  const estado = f => f.estado === 'cancelada' ? []
     // Cerrada el acta, una entrada que nadie revisó ya no se va a confirmar.
     : f.acta && dudosa(f) ? [el('p', { className: 'texto con-corte' }, votada(f) ? 'No confirmamos tu entrada:\ntu voto no contó.' : 'No confirmamos tu entrada.')]
-    : anulado(f) ? [el('p', { className: 'texto con-corte' }, f.estado === 'espera' ? `Corregimos tu función.\nVotá de nuevo ${desde(f.abre)}.` : 'Corregimos tu función.\nVotá de nuevo.')]
+    : anulado(f) ? []
     : f.entrada === 'no' ? [linea('No registramos tu entrada.')]
-    : dudosa(f) && (votada(f) || f.estado !== 'cerrada') ? [votada(f) ? suya(f) : porConfirmar(), f.estado === 'espera' ? linea(`Votá ${desde(f.abre)}`) : cuenta()]
+    : dudosa(f) && (votada(f) || f.estado !== 'cerrada') ? [votada(f) && suya(f)]
     : f.en_otra ? [suya(f), linea(f.programa ? 'Ya votaste por estas obras.' : 'Ya votaste por esta obra.')]
     : f.estado === 'espera' ? [confirmado('Entrada registrada'), linea(`Votá ${desde(f.abre)}`)]
     : f.estado === 'cerrada' ? [votada(f) && suya(f), linea('Votación cerrada')] : votada(f) && [suya(f)];
-  const accion = f => !f.en_otra && f.entrada !== 'no' && f.estado === 'abierta' && (completa(f) ? [boton(f, 'pv-btn-later', 'Cambiar')]
+  const aviso = f => f.estado === 'cancelada' ? franja('x', 'Función cancelada') : f.acta ? null
+    : anulado(f) ? franja('alert', 'Corregimos tu función', f.estado === 'espera' ? `Votá de nuevo ${desde(f.abre)}` : 'Votá de nuevo', 'amb')
+    : dudosa(f) && (votada(f) || f.estado !== 'cerrada') ? franja('clock', 'Entrada por confirmar', f.estado === 'espera' ? `Votá ${desde(f.abre)}` : SIN_CONFIRMAR.replace('\n', ' '), 'amb') : null;
+  const accion = f => { const l = [aviso(f), ...(hacer(f) || [])].filter(Boolean); return l.length ? l : null; };
+  const hacer = f => !f.en_otra && f.entrada !== 'no' && f.estado === 'abierta' && (completa(f) ? [boton(f, 'pv-btn-later', 'Cambiar')]
     : [boton(f, 'auth-send-btn', 'Votar'), linea(`Hasta el ${dia(f.cierra)} ${alas(f.cierra)}`)]);
-  pintar(encabezado(d.festival), vista(seccion('star', 'Voto del público'), el('div', { className: 'bloque' }, el('p', { className: 'texto' }, d.correo), marco,
-    el('p', { className: 'texto' }, d.funciones.length ? 'Mostralo en la entrada. Al terminar la función, votá desde acá.' : 'Mostralo en la entrada. Tu\u00a0obra aparece acá después.'),
-    falla && el('p', { className: 'auth-msg', role: 'status' }, falla === 'Sin conexión' ? 'Sin conexión. Mostramos lo último que se guardó.' : `${falla}. Mostramos lo último que se guardó.`),
-    !guarda && el('p', { className: 'auth-msg', role: 'status' }, 'Tu teléfono no guarda esta página. Sacale una captura a\u00a0tu\u00a0QR.'), d.wallet && /iPhone/.test(navigator.userAgent) && aWallet(APPLE), d.google && /Android/.test(navigator.userAgent) && aWallet(GOOGLE)),
+  const votando = grandes[0]?.estado === 'abierta' && pendiente(grandes[0]);
+  // Va con el QR, esté en la página o en su hoja.
+  const extras = [d.correo && d.wallet && /iPhone/.test(navigator.userAgent) && aWallet(APPLE), d.correo && d.google && /Android/.test(navigator.userAgent) && aWallet(GOOGLE)].flat();
+  const verQR = () => {
+    const atras = [...app.children], cerrar = () => { h.remove(); for (const n of atras) n.inert = false; if (luego) mostrar(...luego); $('.mi-qr')?.focus({ preventScroll: true }); };
+    const h = el('div', { className: 'auth-sheet open', style: 'display:flex', onclick: e => e.target === h && cerrar(), onkeydown: e => e.key === 'Escape' && cerrar() }, el('div', { className: 'auth-sheet-inner qr-grande', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Tu QR', tabIndex: -1 },
+    el('h2', { className: 'auth-sheet-title' }, 'Tu QR'), el('p', { className: 'auth-sheet-sub' }, 'Mostralo en la entrada.'), marco.cloneNode(true), extras, el('button', { className: 'pv-btn-later', onclick: cerrar }, 'Cerrar')));
+    for (const n of atras) n.inert = true; app.append(h); h.firstElementChild.focus({ preventScroll: true }); };
+  const miQR = votando && el('button', { className: 'mi-qr', onclick: verQR }, marco.cloneNode(true), el('span', {}, el('strong', {}, 'Tu QR'), el('span', {}, 'Mostralo en la entrada.')), icono('chevronR'));
+  pintar(encabezado(d.festival), miQR || '', vista(seccion('star', 'Voto del público'), el('div', { className: `bloque${votando ? ' votando' : ' con-qr'}` }, !votando && marco,
+    !votando && !(falla && d.funciones.length) && el('p', { className: 'texto con-corte guia' }, !d.correo ? 'Mostralo en la entrada.\nVotá después, desde\u00a0este\u00a0teléfono.' : d.funciones.length ? 'Mostralo en la entrada.\nAl terminar la función, votá desde acá.' : 'Mostralo en la entrada. Tu\u00a0obra aparece acá después.'),
+    falla && franja('alert', falla, 'Mostramos lo último que se guardó.', 'amb'),
+    !guarda && franja('alert', 'Tu teléfono no guarda esta página', 'Sacale una captura a\u00a0tu\u00a0QR.', 'amb'), !votando && extras),
     // Con obras de varios festivales, cada grupo lleva el nombre del suyo; con uno solo, ya está arriba.
-    [...new Set(enOrden.map(f => f.festival))].map(t => [!d.festival && t && seccion('film', t), enOrden.filter(f => f.festival === t).map(f => ficha(f, grandes.includes(f), estado(f), accion(f)))]).flat(2), salidas()));
+    [...new Set(enOrden.map(f => f.festival))].map(t => [!d.festival && t && seccion('film', t), enOrden.filter(f => f.festival === t).map(f => { const n = ficha(f, grandes.includes(f), estado(f), accion(f)); return votando && f === grandes[0] ? (n.classList.add('heroe'), ambiente(n, f)) : n; })]).flat(2), d.correo ? salidas(d.correo) : el('div', { className: 'salida' }, el('button', { className: 'auth-signout-btn', onclick: () => { inscripcion(); scrollTo(0, 0); } }, 'Ya tengo un QR'))));
 }
-const s = cajon.leer('voto.sesion');
-if (s) pase(s); else { correo = enEspera() || ''; correo ? codigo() : inscripcion(); }
+// Un código pedido al votar se termina en la página de votar: acá siempre va el QR.
+const x = enEspera(); (x && !x.boleta) || (location.hash === '#entrar' && !cajon.leer('voto.sesion')) ? inscripcion() : entrar();
 // Un pedido viejo no pisa al que está en curso.
-alDia(() => { const x = cajon.leer('voto.sesion'); if (x && ultimo && !pidiendo) pase(x); });
+alDia(() => { const x = cajon.leer('voto.sesion'); if (x && ultimo && !pidiendo && !$('.auth-sheet')) pase(x); });

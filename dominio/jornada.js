@@ -1,7 +1,7 @@
 // El festival visto por quien coordina: qué se abre, qué falta y quién cubre. Puro: recibe los datos y lo elegido, devuelve la cuenta.
-import { fecha } from './tiempo.js?v=1bb8a5b52892';
-import { porNombre } from './palabras.js?v=1bb8a5b52892';
-import { abrePuerta, cierraPuerta, cierraTarde } from './puerta.js?v=1bb8a5b52892';
+import { fecha } from './tiempo.js?v=e2bd8a7ee4b1';
+import { porNombre } from './palabras.js?v=e2bd8a7ee4b1';
+import { abrePuerta, cierraPuerta, cierraTarde } from './puerta.js?v=e2bd8a7ee4b1';
 
 const unicos = lista => [...new Set(lista)];
 

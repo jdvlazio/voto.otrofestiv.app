@@ -1,15 +1,15 @@
-import { abrePuerta as abre, cierraPuerta as cierra, cierraTarde } from './dominio/puerta.js?v=1bb8a5b52892';
-import { $, el, icono, encabezado, vista, seccion, vacio, cargando } from './vista/base.js?v=1bb8a5b52892';
-import { pedir, alDia } from './datos/red.js?v=1bb8a5b52892';
-import { alas, dia } from './dominio/tiempo.js?v=1bb8a5b52892';
-import { agrupar, varios } from './dominio/palabras.js?v=1bb8a5b52892';
-import { cajon } from './datos/cajon.js?v=1bb8a5b52892';
-import { olvidarVuelta } from './dominio/muestra.js?v=1bb8a5b52892';
-import { para } from './dominio/qr.js?v=1bb8a5b52892';
-import { ficha } from './vista/obra.js?v=1bb8a5b52892';
-import { cajaDelLector, CON_CUENTA, credencial, FESTIVAL } from './datos/acceso.js?v=1bb8a5b52892';
-import { prepararCuenta } from './cuenta.js?v=1bb8a5b52892';
-import { C } from './textos/cuenta.js?v=1bb8a5b52892';
+import { abrePuerta as abre, cierraPuerta as cierra, cierraTarde } from './dominio/puerta.js?v=e2bd8a7ee4b1';
+import { $, el, franja, icono, encabezado, vista, seccion, vacio, cargando } from './vista/base.js?v=e2bd8a7ee4b1';
+import { pedir, alDia } from './datos/red.js?v=e2bd8a7ee4b1';
+import { alas, dia, hora } from './dominio/tiempo.js?v=e2bd8a7ee4b1';
+import { agrupar, varios } from './dominio/palabras.js?v=e2bd8a7ee4b1';
+import { cajon } from './datos/cajon.js?v=e2bd8a7ee4b1';
+import { olvidarVuelta } from './dominio/muestra.js?v=e2bd8a7ee4b1';
+import { para } from './dominio/qr.js?v=e2bd8a7ee4b1';
+import { cara, ficha } from './vista/obra.js?v=e2bd8a7ee4b1';
+import { cajaDelLector, CON_CUENTA, credencial, FESTIVAL } from './datos/acceso.js?v=e2bd8a7ee4b1';
+import { prepararCuenta } from './cuenta.js?v=e2bd8a7ee4b1';
+import { C } from './textos/cuenta.js?v=e2bd8a7ee4b1';
 const app = $('#app'), K = cajaDelLector(), festival = prepararCuenta('voluntario', async () => { await subir(); return g.cola.length; }), cabeza = () => encabezado(festival);
 // tarde: las funciones que empezaron tarde y se siguen escaneando. perdidas: las que subieron cuando ya no contaban.
 const g = { cola: [], vistos: {}, tarde: {}, perdidas: null, ...JSON.parse(cajon.leer(K) || '{}') };
@@ -53,14 +53,16 @@ const AYUDA = 'Si no lee, que suba el brillo.', LECTURA = {
   ok: ['ok', 'check', 'Registrado', 'Puede entrar.'], ya: ['ya', 'checkDoble', 'Ya registrado', 'Puede entrar.'],
   ajeno: ['raro', 'alert', 'Este QR no es para votar', 'Puede entrar, pero no vota.'], lleno: ['no', 'alert', 'No se guardó', 'Escanealo con otro teléfono.'] };
 // Se dice durante un día: quien escaneó tiene que saberlo, y avisarle a quien coordina.
-const perdidas = () => g.perdidas && Date.now() - g.perdidas.t < 864e5 && `${varios(g.perdidas.n, 'entrada llegó tarde y\u00a0no cuenta', 'entradas llegaron tarde y\u00a0no cuentan')}. Avisale a\u00a0quien coordina.`;
+const perdidas = () => g.perdidas && Date.now() - g.perdidas.t < 864e5 && `${varios(g.perdidas.n, 'entrada llegó tarde y\u00a0no\u00a0cuenta', 'entradas llegaron tarde y\u00a0no\u00a0cuentan')}. Avisale a\u00a0quien coordina.`;
 // Por qué no abre la cámara, y qué hacer.
 const SIN_CAMARA = { NotAllowedError: ['Permití usar la cámara', 'Está en los ajustes del navegador.'], NotFoundError: ['No encontramos la cámara', 'Probá con otro teléfono.'],
   NotReadableError: ['La cámara está ocupada', 'Cerrá las otras apps que la usan.'], AbortError: ['La cámara está ocupada', 'Cerrá las otras apps que la usan.'],
   vieja: ['Acá no se puede usar la cámara', 'Abrí esta página en Safari o\u00a0Chrome.'], otra: ['La cámara no abrió', 'Cerrá la página y\u00a0volvé a abrirla.'] };
 function estado() {
-  const n = $('#cuenta'), p = $('#pendientes'); if (n && funcion) n.textContent = `Entraron: ${Object.keys(g.vistos[funcion.id] || {}).length}`;
-  if (p) p.textContent = [g.cola.length && `Sin subir: ${g.cola.length}. No cerrés esta página.`, perdidas()].filter(Boolean).join('\n');
+  const n = $('#cuenta'), p = $('#pendientes'); if (n && funcion) n.replaceChildren(el('strong', {}, Object.keys(g.vistos[funcion.id] || {}).length), ' Entraron');
+  // Con la cámara abierta, lo que sube enseguida no se avisa: con cada persona aparecía y se iba.
+  const demora = g.cola.length > 0 && (!funcion || ahora() - g.cola[0].hora > 8e3);
+  if (p) p.replaceChildren(...[demora && franja('clock', `Sin subir: ${g.cola.length}`, 'No cerrés esta página.', 'amb'), perdidas() && franja('alert', ...perdidas().split('. '), 'red')].filter(Boolean));
 }
 // Igual que en la pantalla del público: lo que se puede escanear ahora va grande y primero; si no hay nada abierto, la próxima. El resto, en chico.
 function elegir(d) {
@@ -72,18 +74,18 @@ function elegir(d) {
   const porDia = [...agrupar(resto, f => dia(f.inicio))].filter(([, l]) => l.some(f => !tarde(f)) || l.some(f => dia(f.inicio) === dia(t))), unDia = new Set(d.funciones.map(f => dia(f.inicio))).size < 2;
   const seguir = f => { atrasada = f.id; escanear(f); };
   const accion = f => abiertas.includes(f) ? el('button', { className: 'auth-send-btn', onclick: () => escanear(f) }, 'Escanear') : reciente(f) && el('button', { className: 'pv-btn-later', onclick: () => seguir(f) }, 'Empezó tarde: seguir escaneando');
-  const dicha = nota && el('p', { className: 'auth-msg', role: 'alert' }, nota), pendientes = (g.cola.length > 0 || perdidas()) && el('p', { id: 'pendientes', className: 'texto con-corte' });
+  const dicha = nota && el('p', { className: 'auth-msg', role: 'alert' }, nota), pendientes = (g.cola.length > 0 || perdidas()) && el('div', { id: 'pendientes' });
   if (!d.funciones.length) { app.replaceChildren(cabeza(), vacio('ticket', C.sinFunciones, C.sinFuncionesQue, ...[dicha, pendientes].filter(Boolean))); return estado(); }
   app.replaceChildren(cabeza(), vista(...[seccion('ticket', `Hola, ${d.nombre}`), dicha, el('p', { className: 'texto' }, abiertas.length ? 'Elegí tu función.' : recientes.length ? 'La entrada ya cerró.' : proximas.length ? 'Todavía no podés escanear.' : 'Ya no quedan funciones por escanear.'), pendientes,
     grandes.map(f => ficha(f, true, texto(f), accion(f))), unDia ? resto.map(f => ficha(f, false, texto(f))) : porDia.map(([n, l]) => [seccion('calendar', dia(t) === n ? 'Hoy' : n[0].toUpperCase() + n.slice(1)), l.map(f => ficha(f, false, texto(f)))])].flat(3).filter(Boolean))); estado();
 }
 async function escanear(f) {
   nota = ''; funcion = f; g.vistos[f.id] ??= {};
-  const video = el('video', { playsInline: true, muted: true }), sello = el('div', { className: 'sello', 'aria-hidden': 'true' }), marco = el('div', { className: 'camara' }, video, sello), aviso = el('h2', { className: 'pv-question-text aviso', role: 'status' }, 'Apuntá al QR'), pista = el('p', { className: 'texto aviso' }, AYUDA);
+  const video = el('video', { playsInline: true, muted: true }), sello = el('div', { className: 'sello', 'aria-hidden': 'true' }), marco = el('div', { className: 'camara' }, video, el('i', { className: 'mira', 'aria-hidden': 'true' }), el('div', { id: 'pendientes' })), aviso = el('h2', { className: 'pv-question-text aviso', role: 'status' }, 'Apuntá al QR'), pista = el('p', { className: 'texto aviso' }, AYUDA);
   let viva = true, flujo, vigilia, prendiendo = false;
   const salir = async () => { viva = false; document.removeEventListener('visibilitychange', volver); vigilia?.release().catch(() => {}); flujo?.getTracks().forEach(t => t.stop()); funcion = null; atrasada = ''; elegir(g.datos); };
-  app.replaceChildren(cabeza(), vista(el('div', { className: 'bloque' }, ficha(f, false, el('p', { id: 'cuenta', className: 'texto' })), marco, el('div', { className: 'lectura' }, aviso, pista), el('p', { id: 'pendientes', className: 'texto aviso con-corte' }),
-    el('button', { className: 'auth-signout-btn', onclick: salir }, 'Cambiar de función'))));
+  app.replaceChildren(cabeza(), el('div', { className: 'puerta' }, el('div', { className: 'puerta-obra' }, cara(f, 'puerta-afiche'), el('div', {}, el('h1', { className: 'pv-film-title' }, f.titulo), el('div', { className: 'ficha-hora' }, hora(f.inicio)), el('div', { className: 'ficha-sala' }, f.sala)), el('p', { id: 'cuenta' })),
+    marco, el('div', { className: 'lectura' }, sello, aviso, pista), el('button', { className: 'auth-signout-btn', onclick: salir }, 'Cambiar de función')));
   estado();
   const despierta = () => navigator.wakeLock?.request('screen').then(w => viva ? vigilia = w : w.release()).catch(() => {});
   const prender = async () => { const x = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }); if (!viva) return x.getTracks().forEach(t => t.stop()); flujo = x; x.getTracks().forEach(t => t.addEventListener('ended', volver)); video.srcObject = x; await video.play(); };

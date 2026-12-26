@@ -1,9 +1,9 @@
-import { editorialFrame } from '/src/view/helpers.js?v=1bb8a5b52892';
-import { _posterForma, _sectionColor, makeMesaDeLuzSVG } from '/src/view/components.js?v=1bb8a5b52892';
-import { el, icono, svg } from './base.js?v=1bb8a5b52892';
-import { dia, hora } from '../dominio/tiempo.js?v=1bb8a5b52892';
-import { mayus, pegar, sinEmoji } from '../dominio/palabras.js?v=1bb8a5b52892';
-import { cambioDia, cambioHora, cambioSala } from '../dominio/jornada.js?v=1bb8a5b52892';
+import { editorialFrame, posterAmbient } from '/src/view/helpers.js?v=e2bd8a7ee4b1';
+import { _posterForma, _sectionColor, makeMesaDeLuzSVG } from '/src/view/components.js?v=e2bd8a7ee4b1';
+import { el, icono, svg } from './base.js?v=e2bd8a7ee4b1';
+import { dia, hora } from '../dominio/tiempo.js?v=e2bd8a7ee4b1';
+import { mayus, pegar, sinEmoji } from '../dominio/palabras.js?v=e2bd8a7ee4b1';
+import { cambioDia, cambioHora, cambioSala } from '../dominio/jornada.js?v=e2bd8a7ee4b1';
 // La obra se dibuja como en la app: su afiche; un programa de cortos, con los afiches de sus obras; un fotograma, enmarcado; y sin nada de eso, la boleta con el título.
 // Los dibujos se guardan: al refrescar la pantalla los afiches no parpadean.
 const dibujos = new Map(), boletaDe = (f, clase, titulo) => el('img', { className: clase, alt: '', src: _posterForma({ forma: 'boleta', title: titulo, accent: _sectionColor(f.seccion) }) });
@@ -26,6 +26,9 @@ const CINCO = [1, 2, 3, 4, 5], leida = (clase, n, hijos) => el('div', { classNam
 export const nota = n => leida('pv-stars-row nota', n, CINCO.map(i => estrella(i <= n)));
 export const notaChica = n => leida('dw-stars', n, CINCO.map(i => icono('starFill', `dw-star${i <= n ? ' on' : ''}`)));
 // La obra con el orden de la ficha de la app (pel-sheet): qué vi, de quién, cuándo, dónde y en qué va; debajo, a todo el ancho, solo la acción.
+// La luz sale del afiche, con el mismo muestreo de la ficha de la app.
+const luz = c => `linear-gradient(180deg,rgba(${c},.34) 0,rgba(${c},.12) 160px,transparent 320px)`;
+export const ambiente = (n, f) => { if (f.afiche) posterAmbient(f.afiche, _sectionColor(f.seccion), c => c && n.style.setProperty('--luz', luz(c))); return n; };
 // Dónde y cuándo era una función movida: solo lo que cambió.
 export const antesEra = f => [cambioHora(f) && `${cambioDia(f) ? `${dia(f.antes.inicio)}, ` : ''}${hora(f.antes.inicio)}`, cambioSala(f) && f.antes.sala].filter(Boolean).join(' · ');
 // Lo que la app dice de la obra, para quien coordina y quien está en la puerta. En una función doble solo va lo que es de las dos: cuánto dura todo.
@@ -39,9 +42,8 @@ export const ficha = (f, grande, estado, accion) => el('article', { className: `
   el('div', { className: 'pel-sheet-meta' }, el('h3', { className: 'pel-sheet-title' }, f.titulo),
     lineas(f).map(([className, t]) => t && el('div', { className }, t)),
     el('div', { className: 'ficha-funcion' }, el('div', { className: 'ficha-hora' }, `${mayus(dia(f.inicio))} · ${hora(f.inicio)}`), el('div', { className: 'ficha-sala' }, icono('pin'), pegar(f.sala)),
-      f.antes && el('p', { className: 'texto' }, `Antes: ${antesEra(f)}`)), estado && el('div', { className: 'ficha-estado' }, estado), !grande && accion),
+      f.antes && el('p', { className: 'texto' }, `Antes: ${antesEra(f)}`)), [estado].flat().some(Boolean) && el('div', { className: 'ficha-estado' }, estado), !grande && accion),
   grande && accion && el('div', { className: 'ficha-accion' }, accion));
 // Dicho igual en el QR y en la hoja de votar. El corte va antes del verbo.
 export const SIN_CONFIRMAR = 'Tu voto cuenta cuando\nconfirmemos tu entrada.';
-export const porConfirmar = () => el('div', { className: 'confirmado por-confirmar' }, icono('clock'), 'Entrada por confirmar');
 export const confirmado = t => el('div', { className: 'confirmado' }, icono('check'), t);

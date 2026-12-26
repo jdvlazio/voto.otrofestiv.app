@@ -18,10 +18,10 @@
 //   _venueCoords/_transport). Las sched pure fns se consumen vía
 //   fn.toString() (calc.js, sin eval desde el 26 oct). [worker-overlap] valida.
 
-import { FESTIVAL_CONFIG, DEFAULT_DURATION_MIN, FESTIVAL_BUFFER } from "../config.js?v=1bb8a5b52892";
-import { toMin, simNow, simTodayStr, festivalEnded, _festNowMin, parseDur, durEstimada } from "./time.js?v=1bb8a5b52892";
-import { blockDuration } from "./film.js?v=1bb8a5b52892";
-import { screeningPassed, _classifyTodayScreenings, _endedStats, effectiveWatched, seCalifica, obrasDe } from "./film.js?v=1bb8a5b52892";
+import { FESTIVAL_CONFIG, DEFAULT_DURATION_MIN, FESTIVAL_BUFFER } from "../config.js?v=e2bd8a7ee4b1";
+import { toMin, simNow, simTodayStr, festivalEnded, _festNowMin, parseDur, durEstimada } from "./time.js?v=e2bd8a7ee4b1";
+import { blockDuration } from "./film.js?v=e2bd8a7ee4b1";
+import { screeningPassed, _classifyTodayScreenings, _endedStats, effectiveWatched, seCalifica, obrasDe } from "./film.js?v=e2bd8a7ee4b1";
 export function _resolveVenue(name,venues){
   if(!name) return{short:''};
   if(!venues) return{short:name};

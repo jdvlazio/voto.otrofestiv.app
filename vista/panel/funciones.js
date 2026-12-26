@@ -1,12 +1,12 @@
 // Vista «Funciones»: el programa por lo que hay que hacer.
-import { el, vacio } from '../base.js?v=1bb8a5b52892';
-import { antesEra, cara } from '../obra.js?v=1bb8a5b52892';
-import { aviso, bloque, fila, listado, parrafo, pill, sec } from '../piezas.js?v=1bb8a5b52892';
-import { alas, dia, fecha, hora } from '../../dominio/tiempo.js?v=1bb8a5b52892';
-import { agrupar, contar, mayus } from '../../dominio/palabras.js?v=1bb8a5b52892';
-import { abrePuerta } from '../../dominio/puerta.js?v=1bb8a5b52892';
-import { empezo, equipoDe, entrando, grupos, paso, viene, viva } from '../../dominio/jornada.js?v=1bb8a5b52892';
-import { dicho, escaneados, GRUPOS, T } from '../../textos/coordinador.js?v=1bb8a5b52892';
+import { dibujo, el, vacio } from '../base.js?v=e2bd8a7ee4b1';
+import { antesEra, cara } from '../obra.js?v=e2bd8a7ee4b1';
+import { aviso, bloque, fila, listado, parrafo, pill, sec } from '../piezas.js?v=e2bd8a7ee4b1';
+import { alas, dia, fecha, hora } from '../../dominio/tiempo.js?v=e2bd8a7ee4b1';
+import { agrupar, contar, mayus } from '../../dominio/palabras.js?v=e2bd8a7ee4b1';
+import { abrePuerta } from '../../dominio/puerta.js?v=e2bd8a7ee4b1';
+import { empezo, equipoDe, entrando, grupos, paso, viene, viva } from '../../dominio/jornada.js?v=e2bd8a7ee4b1';
+import { dicho, escaneados, GRUPOS, T } from '../../textos/coordinador.js?v=e2bd8a7ee4b1';
 
 function pieDe(f, j) {
   if (entrando(f, j.ahora)) return empezo(f, j.ahora) && !f.escaneos && !f.por_revisar && aviso('alert', escaneados(0));
@@ -22,7 +22,14 @@ function funcion(f0, j, obras, a) {
   const dudosas = j.cerrada ? T.sinRevisarN : T.porRevisarN;
   const cuentas = viene(f, j.ahora) ? T.abre(alas(abrePuerta(f))) : (f.escaneos || !entrando(f, j.ahora) || !pie) && (!f.escaneos && f.por_revisar ? dudosas(f.por_revisar) : escaneados(f.escaneos, f.sillas));
   const quienes = equipoDe(f, j.activos).estan.map(v => v.nombre).join(', '), equipo = !paso(f, j.ahora) && (quienes || T.sinVoluntario);
-  return fila({ ...base, alAbrir: () => a.abrir({ t: 'funcion', id: f.id }), sello: movida && T.selloMovida, vivo: entrando(f, j.ahora), metas: [f.sala, movida && T.antes(movida), [cuentas, equipo].filter(Boolean).join(' · ')], pie });
+  const yendo = entrando(f, j.ahora), dato = String(escaneados(f.escaneos, f.sillas)), lleno = f.sillas && Math.min(100, f.escaneos / f.sillas * 100);
+  const barra = () => { const n = el('i', {}); n.style.width = `${lleno}%`; return el('div', { className: 'aforo' }, n); };
+  const abrir = { alAbrir: () => a.abrir({ t: 'funcion', id: f.id }), sello: movida && T.selloMovida };
+  if (f.escaneos > 0 && yendo) return fila({ ...base, ...abrir, clase: 'ahora', vivo: true, metas: [f.sala, movida && T.antes(movida), equipo],
+    pie: [el('div', { className: 'cifra' }, el('strong', {}, f.escaneos), dato.slice(String(f.escaneos).length + 1)), f.sillas && barra(), pie] });
+  if (f.escaneos > 0 && paso(f, j.ahora)) return fila({ ...base, ...abrir, metas: [f.sala, movida && T.antes(movida)], pie,
+    fin: [el('div', { className: 'cifra fin', role: 'img', 'aria-label': dato }, el('strong', {}, f.escaneos), f.sillas && `de ${f.sillas}`), dibujo('chevronR', 'int-item-actions')] });
+  return fila({ ...base, ...abrir, vivo: yendo, metas: [f.sala, movida && T.antes(movida), [cuentas, equipo].filter(Boolean).join(' · ')], pie });
 }
 
 function porRevisar(r, j, a) {

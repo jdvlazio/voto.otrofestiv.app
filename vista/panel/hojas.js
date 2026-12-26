@@ -1,15 +1,15 @@
 // Las hojas de quien coordina. Cada una hace una sola tarea; si lo que mostraba ya no existe, se cierra.
-import { dibujo, el } from '../base.js?v=1bb8a5b52892';
-import { ponerHoja } from '../capas.js?v=1bb8a5b52892';
-import { EMAIL } from '../ingreso.js?v=1bb8a5b52892';
-import { ficha } from '../obra.js?v=1bb8a5b52892';
-import { alFinal, bloque, discreto, fila, listado, opcion, parrafo, peligro, pill, primario, qr, secundario } from '../piezas.js?v=1bb8a5b52892';
-import { fecha, hora } from '../../dominio/tiempo.js?v=1bb8a5b52892';
-import { nombrePropio, sinRepetir } from '../../dominio/palabras.js?v=1bb8a5b52892';
-import { cubre, equipoDe, otraAEsaHora, paso, vencida, viva } from '../../dominio/jornada.js?v=1bb8a5b52892';
-import { correccion } from '../../dominio/correccion.js?v=1bb8a5b52892';
-import { entradas, escaneados, T } from '../../textos/coordinador.js?v=1bb8a5b52892';
-import { cuando, cuandoDonde, diaChico, diaEntero, ingreso, loQueCubre } from './nombres.js?v=1bb8a5b52892';
+import { dibujo, el } from '../base.js?v=e2bd8a7ee4b1';
+import { ponerHoja } from '../capas.js?v=e2bd8a7ee4b1';
+import { EMAIL } from '../ingreso.js?v=e2bd8a7ee4b1';
+import { ficha } from '../obra.js?v=e2bd8a7ee4b1';
+import { alFinal, bloque, discreto, fila, listado, opcion, parrafo, peligro, pill, primario, qr, secundario } from '../piezas.js?v=e2bd8a7ee4b1';
+import { fecha, hora } from '../../dominio/tiempo.js?v=e2bd8a7ee4b1';
+import { nombrePropio, sinRepetir } from '../../dominio/palabras.js?v=e2bd8a7ee4b1';
+import { cubre, equipoDe, otraAEsaHora, paso, vencida, viva } from '../../dominio/jornada.js?v=e2bd8a7ee4b1';
+import { correccion } from '../../dominio/correccion.js?v=e2bd8a7ee4b1';
+import { entradas, escaneados, T } from '../../textos/coordinador.js?v=e2bd8a7ee4b1';
+import { cuando, cuandoDonde, diaChico, diaEntero, ingreso, loQueCubre } from './nombres.js?v=e2bd8a7ee4b1';
 
 const rotulo = t => el('div', { className: 'av-sheet-lbl' }, t), opciones = (...n) => el('div', { className: 'opciones' }, ...n);
 

@@ -1,10 +1,10 @@
 // El marco: encabezado, vistas, filtros y días, en el orden de la app.
-import { dibujo, el, encabezado, icono } from '../base.js?v=1bb8a5b52892';
-import { desplegar } from '../capas.js?v=1bb8a5b52892';
-import { punto } from '../piezas.js?v=1bb8a5b52892';
-import { alMedio, dia, diaCorto, numero, rango } from '../../dominio/tiempo.js?v=1bb8a5b52892';
-import { contar, mayus } from '../../dominio/palabras.js?v=1bb8a5b52892';
-import { T, VISTAS } from '../../textos/coordinador.js?v=1bb8a5b52892';
+import { dibujo, el, encabezado, icono } from '../base.js?v=e2bd8a7ee4b1';
+import { desplegar } from '../capas.js?v=e2bd8a7ee4b1';
+import { punto } from '../piezas.js?v=e2bd8a7ee4b1';
+import { alMedio, dia, diaCorto, numero, rango } from '../../dominio/tiempo.js?v=e2bd8a7ee4b1';
+import { contar, mayus } from '../../dominio/palabras.js?v=e2bd8a7ee4b1';
+import { T, VISTAS } from '../../textos/coordinador.js?v=e2bd8a7ee4b1';
 
 const ICONOS = { funciones: 'programa', voluntarios: 'user', publico: 'ticket', acta: 'award' };
 
