@@ -15,9 +15,6 @@ concurrency:
   group: seguir-la-app
 env:
   VOTO: app/.specify/features/voto-publico/prototipo
-  # Las dos son públicas: van dentro de las páginas.
-  VOTO_ROBOTS_SITIO: '0x4AAAAAAGzXW35wFGTbD42p'
-  API: 'https://isyvfjjnlgyewkpufcjs.supabase.co/functions/v1/voto'
 jobs:
   seguir:
     runs-on: ubuntu-latest
@@ -37,6 +34,9 @@ jobs:
         with: { node-version: '22' }
       - name: Armar y comparar
         id: ver
+        env:   # las dos son públicas: van dentro de las páginas. Solo acá: con la primera, el servidor de prueba no arranca
+          VOTO_ROBOTS_SITIO: '0x4AAAAAAGzXW35wFGTbD42p'
+          API: 'https://isyvfjjnlgyewkpufcjs.supabase.co/functions/v1/voto'
         run: |
           codigo=$(cd "$VOTO" && git rev-parse HEAD:./web HEAD:./paginas.mjs HEAD:./compilar.mjs | sha1sum | cut -c1-40)
           if [ "$codigo" != "$(cat sitio/.github/codigo-aprobado)" ]; then
