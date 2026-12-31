@@ -10,13 +10,13 @@
 //   savedAgenda,DAY_KEYS). DAY_ABBR/DAY_NUM: objetos mutados por loadFestival via
 //   el binding importado (mutacion de objeto, OK en ESM).
 
-import { FAMILIA, familiaActividad } from './actividades.js?v=eaf33e94d7df';
-import { FESTIVAL_CONFIG, SECTION_COLORS, SECTION_EN, ARCHETYPE_COLORS, SECTION_ARCHETYPES } from "../config.js?v=eaf33e94d7df";
-import { toMin } from "../domain/time.js?v=eaf33e94d7df";
-import { _djb2, _mulberry32 } from "../domain/film.js?v=eaf33e94d7df";
-import { t } from "../i18n/i18n.js?v=eaf33e94d7df";
-import { state } from "../state/state.js?v=eaf33e94d7df";
-import { hrefMesa } from "./mesa-perezosa.js?v=eaf33e94d7df";
+import { FAMILIA, familiaActividad } from './actividades.js?v=abf8629590a1';
+import { FESTIVAL_CONFIG, SECTION_COLORS, SECTION_EN, ARCHETYPE_COLORS, SECTION_ARCHETYPES } from "../config.js?v=abf8629590a1";
+import { toMin } from "../domain/time.js?v=abf8629590a1";
+import { _djb2, _mulberry32 } from "../domain/film.js?v=abf8629590a1";
+import { t } from "../i18n/i18n.js?v=abf8629590a1";
+import { state } from "../state/state.js?v=abf8629590a1";
+import { hrefMesa } from "./mesa-perezosa.js?v=abf8629590a1";
 
 export function makeProgramPoster(state, title, duration, section, opts){
   const {FILMS, _lang} = state.snapshot();
