@@ -44,7 +44,7 @@ jobs:
           fi
           (cd "$VOTO" && npm ci --silent)
           node "$VOTO/compilar.mjs" "$API" https://voto.otrofestiv.app "$RUNNER_TEMP/nuevo"
-          if cmp -s "$RUNNER_TEMP/nuevo/version.json" sitio/version.json; && [ "${{ inputs.ensayo }}" != true ]; then echo "Nada que hacer: el voto ya está igual."
+          if cmp -s "$RUNNER_TEMP/nuevo/version.json" sitio/version.json && [ "${{ inputs.ensayo }}" != true ]; then echo "Nada que hacer: el voto ya está igual."
           else echo "cambio=si" >> "$GITHUB_OUTPUT"; fi
       - name: Guardianes y pantallas
         if: steps.ver.outputs.cambio == 'si'
