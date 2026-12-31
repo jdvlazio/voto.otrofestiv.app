@@ -30,11 +30,11 @@ button,input,select{font-family:var(--font)}
 .sello:empty{display:none}
 .aviso{text-align:center}
 .sec-hdr+.texto{margin:0 0 var(--sp-3)}
-.bloque>.ficha{border-top:0;padding:var(--sp-3) 0 0}
+.bloque>.ficha{padding:var(--sp-3) 0 0}
 /* El corte va antes de la preposición o conjunción: se escribe con \n en el texto. */
 .empty-state-sub{text-wrap:balance;white-space:pre-line}
 /* La obra en el pase: la cabecera de la ficha de la app, con el afiche un cuarto más grande y el voto a todo el ancho. */
-.ficha{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--sp-3);padding:var(--sp-4) 0;border-top:1px solid var(--bdr-l)}
+.ficha{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--sp-3);padding:var(--sp-3) 0}
 .ficha .pel-sheet-poster{width:var(--poster-xs-w);height:var(--poster-xs-h)}
 .ficha .pel-sheet-title{margin:0;overflow-wrap:anywhere}
 .ficha .pel-sheet-title::before{content:none}
@@ -57,9 +57,6 @@ button,input,select{font-family:var(--font)}
 .ficha-accion{grid-column:1/-1;display:grid;gap:var(--sp-2);text-align:center}
 .ficha-accion button{width:100%}
 .funciones{margin-bottom:var(--sp-5)}
-.funciones>.ficha:first-child{border-top:0;padding-top:var(--sp-3)}
-/* El nombre del festival ya separa: la primera obra no repite la línea. */
-.sec-hdr+.ficha{border-top:0}
 .ficha .pel-sheet-meta>.pv-btn-later{flex:none;align-self:flex-start;min-height:44px;margin-top:var(--sp-1);padding:0 var(--sp-5)}
 /* Confirmación de entrada en el pase: el mismo check en círculo verde del lector. */
 .confirmado{display:flex;align-items:center;gap:var(--sp-1);font-size:var(--t-base);font-weight:var(--w-bold);color:var(--green)}
@@ -105,8 +102,7 @@ html:has(.con-barra){scroll-padding:180px 0 100px}
 .con-barra .sec-hdr{min-height:34px} /* lo que mide la banda de la app con su número; sin número, igual */
 .con-barra .sec-hdr+.bloque{padding-top:var(--sp-2)}
 .int-item{cursor:default}
-button.int-item{cursor:pointer;width:100%;background:none;border:0;border-bottom:1px solid var(--bdr-l);text-align:left;font-family:var(--font);min-height:44px}
-button.int-item:last-child{border-bottom:0}
+button.int-item{cursor:pointer;width:100%;background:none;border:0;text-align:left;font-family:var(--font);min-height:44px}
 .int-item svg.int-item-actions{width:16px;height:16px;color:var(--gray)}
 .int-item:not(:has(.int-item-poster)) .int-item-info{align-self:center}
 .int-item-info>:last-child{margin-bottom:0}
@@ -167,7 +163,7 @@ input[type=number]{appearance:textfield}input[type=number]::-webkit-inner-spin-b
 .auth-sheet .auth-cancel{min-height:44px}
 .int-item .abrir{all:unset;flex:1;min-width:0;display:flex;align-items:inherit;gap:inherit;cursor:pointer}
 .int-item .abrir:focus-visible{outline:2px solid var(--amber);outline-offset:4px;border-radius:var(--r-md)}
-.sheet-handle-bar+.ficha{border-top:0;padding-top:var(--sp-2)}
+.sheet-handle-bar+.ficha{padding-top:var(--sp-2)}
 .pv-film-title,.pel-sheet-title{text-wrap:balance}
 /* Avisos: una sola forma para decir en qué va algo, en el QR y en la puerta. */
 .franja{display:grid;grid-template-columns:20px minmax(0,1fr);gap:var(--sp-3);align-items:start;padding:var(--sp-3) var(--sp-4) var(--sp-3) var(--sp-3);background:var(--surf-3);border-radius:var(--r-md);text-align:left}
@@ -177,7 +173,7 @@ input[type=number]{appearance:textfield}input[type=number]::-webkit-inner-spin-b
 .franja strong{font-size:var(--t-base);font-weight:var(--w-bold);line-height:20px;color:var(--white)}
 .franja div>span{font-size:var(--t-base);line-height:20px;color:var(--white-60);text-wrap:pretty}
 .auth-msg{color:var(--red)}.auth-sheet-sub{color:var(--white-60);font-size:var(--t-base);white-space:pre-line}
-#pendientes{display:grid;gap:var(--sp-2);min-height:0}#pendientes:empty{display:none}.ag-view>#pendientes{margin:0 0 var(--sp-2)}#pendientes+.ficha{border-top:0;padding-top:var(--sp-4)}
+#pendientes{display:grid;gap:var(--sp-2);min-height:0}#pendientes:empty{display:none}.ag-view>#pendientes{margin:0 0 var(--sp-2)}#pendientes+.ficha{padding-top:var(--sp-4)}
 .ficha:not(.grande) .franja{margin-top:var(--sp-2)}
 /* El QR: grande hasta que se puede votar; ahí la obra pasa al frente y el QR queda fijo abajo. */
 .bloque.con-qr{gap:var(--sp-4);padding:var(--sp-4) 0 var(--sp-5);margin-bottom:0}
@@ -198,7 +194,7 @@ input[type=number]{appearance:textfield}input[type=number]::-webkit-inner-spin-b
 .pv-rating-overlay{background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 .pv-rating-sheet,.hecho{overflow-y:auto}
 .pv-rating-sheet,.hilo .auth-sheet-inner{top:calc(56px + env(safe-area-inset-top));background:var(--luz),var(--surf-2)}
-.pv-rating-sheet .ctx-eyebrow,.pv-poster-check{display:none}
+.pv-rating-sheet .ctx-eyebrow{display:none}
 .pv-header,.hecho{display:flex;flex-direction:column;align-items:center;gap:var(--sp-4);padding:var(--sp-6) var(--sp-4) 0;text-align:center}
 /* En un teléfono bajo se achica el afiche, no los botones. */
 .pv-poster-wrap,.pv-poster-img,.hecho-afiche{--alto:min(calc(var(--poster-lg-h)*1.75),30vh);width:calc(var(--alto)*2/3);height:var(--alto)}
@@ -247,7 +243,7 @@ main:has(>.puerta){position:fixed;inset:0;max-width:560px;display:flex;flex-dire
 .cifra.fin{align-self:center;text-align:right;min-width:48px}.cifra.fin strong{display:block;font-size:var(--t-lg);line-height:24px}
 .ahora .int-item-poster{width:var(--poster-lg-w);height:var(--poster-lg-h)}.ahora .cifra{display:flex;align-items:baseline;gap:var(--sp-2);margin-top:var(--sp-2)}.ahora .cifra strong{font-size:var(--t-display);line-height:32px}
 .aforo{height:var(--sp-1);border-radius:var(--r-pill);background:var(--bdr);margin-top:var(--sp-2);overflow:hidden}.aforo i{display:block;height:100%;border-radius:inherit;background:var(--amber)}
-.primera{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--sp-4);align-items:center;margin:calc(-1*var(--sp-2)) calc(-1*var(--sp-4)) 0;padding:var(--sp-5) var(--sp-4);background:var(--luz);border-bottom:1px solid var(--bdr-l)}
+.primera{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--sp-4);align-items:center;margin:calc(-1*var(--sp-2)) calc(-1*var(--sp-4)) 0;padding:var(--sp-5) var(--sp-4);background:var(--luz)}
 .primera-afiche{width:calc(var(--poster-lg-w)*1.25);height:calc(var(--poster-lg-h)*1.25);border-radius:var(--r-poster);object-fit:cover}
 .primera .pel-sheet-title{font-size:var(--t-lg);line-height:24px;margin:0 0 var(--sp-1)}.primera .pel-sheet-title::before{content:none}.primera .int-item-meta{font-size:var(--t-base);line-height:20px;color:var(--white-60);margin:0;white-space:normal}
 .primera-n .icono{color:var(--amber);margin-right:var(--sp-1)}.primera-n .icono svg{width:16px;height:16px}.primera-n{display:flex;align-items:center;margin-bottom:var(--sp-2);font-size:var(--t-base);font-weight:var(--w-bold);color:var(--white-60)}

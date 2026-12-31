@@ -1,5 +1,5 @@
 // Las piezas mínimas de todas las páginas, con las clases y los dibujos de la app.
-import { ICONS } from '/src/view/components.js?v=90e3d8cf25f1';
+import { ICONS } from '/src/view/components.js?v=eaf33e94d7df';
 export const $ = s => document.querySelector(s);
 // Arma nodos con textContent: nada de lo que llega del servidor se interpreta como HTML.
 export function el(etiqueta, props = {}, ...hijos) {
@@ -23,7 +23,7 @@ const botonCuenta = () => cuenta?.correo && el('button', { className: 'auth-btn 
 export const encabezado = (festival, fechas) => el('header', { className: 'topbar' }, el('div', { className: 'hdr' },
   el('div', { className: 'hdr-top' }, el('div', { className: 'hdr-wordmark' }, 'Otro', el('span', {}, 'festiv')), botonCuenta()),
   festival && el('div', { className: 'hdr-fest-bar' }, el('div', { className: 'hdr-fest-selector' }, el('div', { className: 'hdr-fest-left' },
-    el('div', { className: 'hdr-fest-dot' }), el('div', { className: 'hdr-fest-namedate' }, el('span', { className: 'hdr-fest-name' }, festival)),
+    el('div', { className: 'hdr-fest-namedate' }, el('span', { className: 'hdr-fest-name' }, festival)),
     fechas && el('span', { className: 'hdr-fest-dates' }, fechas))))));
 export const franja = (ic, titulo, sub, tono = '') => el('div', { className: `franja ${tono}`, role: 'status' }, icono(ic), el('div', {}, el('strong', {}, titulo), sub && el('span', {}, sub)));
 export const vista = (...n) => el('div', { className: 'ag-view visible' }, ...n);

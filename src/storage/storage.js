@@ -48,6 +48,8 @@ export const storage = {
   getNotWatched() { try { const r=localStorage.getItem(FESTIVAL_STORAGE_KEY+'notWatched'); return r?new Set(JSON.parse(r)):new Set(); } catch(e) { return new Set(); } },
   // ticketed — funciones del Plan marcadas «Tengo boleta» (#1077). Claves
   // «título|día|hora» (una función, no una obra: se compra la entrada a ESA).
+  getCanceladasDichas() { try { const r=localStorage.getItem(FESTIVAL_STORAGE_KEY+'canceladas_dichas'); return r?new Set(JSON.parse(r)):new Set(); } catch(e) { return new Set(); } },
+  setCanceladasDichas(s) { try { localStorage.setItem(FESTIVAL_STORAGE_KEY+'canceladas_dichas', JSON.stringify([...s])); } catch(e) {} },
   getTicketed() { try { const r=localStorage.getItem(FESTIVAL_STORAGE_KEY+'tickets'); return r?new Set(JSON.parse(r)):new Set(); } catch(e) { return new Set(); } },
   setTicketed(s) { try { localStorage.setItem(FESTIVAL_STORAGE_KEY+'tickets', JSON.stringify([...s])); } catch(e) {} },
   setNotWatched(s) { try { localStorage.setItem(FESTIVAL_STORAGE_KEY+'notWatched', JSON.stringify([...s])); } catch(e) {} },
@@ -94,6 +96,10 @@ export const storage = {
   // con la sesión. Scoped por festival (prefijo FESTIVAL_STORAGE_KEY).
   getCityFilter() { try { return localStorage.getItem(FESTIVAL_STORAGE_KEY+'city') || ''; } catch(e) { return ''; } },
   setCityFilter(v) { try { v ? localStorage.setItem(FESTIVAL_STORAGE_KEY+'city', v) : localStorage.removeItem(FESTIVAL_STORAGE_KEY+'city'); } catch(e) {} },
+
+  // Últimas aperturas desde el buscador (máx. 5). Solo en el teléfono: no se sincroniza.
+  getBuscadas() { try { const p=JSON.parse(localStorage.getItem(FESTIVAL_STORAGE_KEY+'buscadas')||'[]'); return Array.isArray(p)?p:[]; } catch(e) { return []; } },
+  setBuscadas(v) { try { localStorage.setItem(FESTIVAL_STORAGE_KEY+'buscadas', JSON.stringify(v)); } catch(e) {} },
 
   // filmDelays: post-p5.5 NO contiene _hist (separado a filmDelaysHistory).
   // El strip de _hist en lectura permite migración suave para usuarios con storage pre-p5.5.
@@ -170,6 +176,9 @@ export const storage = {
   getEquipo() { try { const c = JSON.parse(localStorage.getItem('otrofestiv_equipo') || 'null'); return c && c.sesion && Array.isArray(c.roles) ? c : null; } catch(e) { return null; } },
   // Al cerrar, también se borra lo último que vio quien coordina (lo guarda /equipo/coordinador.js).
   setEquipo(c) { try { if (c) { localStorage.setItem('otrofestiv_equipo', JSON.stringify(c)); return; } localStorage.removeItem('otrofestiv_equipo'); Object.keys(localStorage).filter(k => k.startsWith('voto.coord.')).forEach(k => localStorage.removeItem(k)); } catch(e) {} },
+  // Cuenta de este teléfono (id): sobrevive a que la sesión no se pueda renovar sin señal.
+  getCuenta() { try { return localStorage.getItem('otrofestiv_cuenta') || ''; } catch(e) { return ''; } },
+  setCuenta(id) { try { id ? localStorage.setItem('otrofestiv_cuenta', id) : localStorage.removeItem('otrofestiv_cuenta'); } catch(e) {} },
   getCierreEquipo() { try { return localStorage.getItem('otrofestiv_equipo_cerrar') === '1'; } catch(e) { return false; } },
   olvidarCierreEquipo() { try { localStorage.removeItem('otrofestiv_equipo_cerrar'); } catch(e) {} },
   // Lo que alguien escaneó sin señal y todavía no subió (lo guarda /equipo/lector.js,

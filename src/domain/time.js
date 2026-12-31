@@ -12,14 +12,14 @@
 //   clásico). El worker las consume vía fn.toString() (calc.js, sin eval desde el 26 oct) — su source es
 //   portable. Las copias worker-local (FESTIVAL_BUFFER, etc.) se mantienen en
 //   main.js; [worker-overlap] valida.
-import { DEFAULT_DURATION_MIN } from "../config.js?v=90e3d8cf25f1";
+import { DEFAULT_DURATION_MIN } from "../config.js?v=eaf33e94d7df";
 // film.js importa de este módulo y este módulo importa de film.js: es un ciclo
 // ESM deliberado y seguro — ninguno usa al otro en la evaluación del módulo,
 // solo dentro de funciones, así que los enlaces vivos ya están inicializados
 // cuando se llaman. La alternativa era duplicar la regla del fin de bloque
 // acá, y un segundo dueño de «¿hasta qué hora estoy en la sala?» es justo lo
 // que blockDuration vino a matar.
-import { blockDuration } from "./film.js?v=90e3d8cf25f1";
+import { blockDuration } from "./film.js?v=eaf33e94d7df";
 export function toMin(t){
   if(!t) return 0;
   const isPM=/ PM$/i.test(t), isAM=/ AM$/i.test(t);
@@ -53,6 +53,23 @@ export function minToStr(m){
   const h=Math.floor(((m%1440)+1440)%1440/60),mn=((m%1440)+1440)%1440%60;
   return`${String(h).padStart(2,'0')}:${String(mn).padStart(2,'0')}`;
 }
+
+// ── LA HORA, UNA SOLA (Juan, 27 dic 2026) ───────────────────────────────────
+// Dentro de la app la hora es SIEMPRE «HH:MM» de 24 horas, en todos los idiomas.
+// Se convierte al ENTRAR —catálogo (explodeScreenings) y lo guardado del usuario
+// (festival-context, recap)—, así que comparar o pintar `time` nunca mira formatos.
+export function hora24(h){ return /^\s*\d{1,2}:\d{2}\s*[AP]M\s*$/i.test(h||'')?minToStr(toMin(h.trim().replace(/\s*([AP]M)$/i,' $1'))):h; }
+// horas24 — lo mismo sobre lo guardado: horas sueltas, claves «título|día|hora»,
+// listas, Sets y objetos. Devuelve copia; lo que no es una hora queda igual.
+export function horas24(v){
+  if(typeof v==='string') return /\d\s*[AP]M$/i.test(v)?v.replace(/(^|\|)(\d{1,2}:\d{2}\s*[AP]M)$/i,(_,a,h)=>a+hora24(h)):v;
+  if(v instanceof Set) return new Set([...v].map(horas24));
+  if(Array.isArray(v)) return v.map(horas24);
+  if(v&&typeof v==='object') return Object.fromEntries(Object.entries(v).map(([k,x])=>[k,horas24(x)]));
+  return v;
+}
+// porHora — el orden dentro de un día. Nunca `localeCompare` sobre la hora.
+export const porHora=(a,b)=>toMin(a.time)-toMin(b.time);
 
 export function _festDate(dateStr,time,tz=TZ_OFFSET){
   // Normaliza AM/PM→24h: Tribeca trae "8:00 PM" y la concatenación directa daría

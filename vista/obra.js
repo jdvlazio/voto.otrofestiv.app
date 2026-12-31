@@ -1,9 +1,9 @@
-import { editorialFrame, posterAmbient } from '/src/view/helpers.js?v=90e3d8cf25f1';
-import { _posterForma, _sectionColor, makeMesaDeLuzSVG } from '/src/view/components.js?v=90e3d8cf25f1';
-import { el, icono, svg } from './base.js?v=90e3d8cf25f1';
-import { dia, hora } from '../dominio/tiempo.js?v=90e3d8cf25f1';
-import { mayus, pegar, sinEmoji } from '../dominio/palabras.js?v=90e3d8cf25f1';
-import { cambioDia, cambioHora, cambioSala } from '../dominio/jornada.js?v=90e3d8cf25f1';
+import { editorialFrame, posterAmbient } from '/src/view/helpers.js?v=eaf33e94d7df';
+import { _posterForma, _sectionColor, makeMesaDeLuzSVG } from '/src/view/components.js?v=eaf33e94d7df';
+import { el, icono, svg } from './base.js?v=eaf33e94d7df';
+import { dia, hora } from '../dominio/tiempo.js?v=eaf33e94d7df';
+import { mayus, pegar, sinEmoji } from '../dominio/palabras.js?v=eaf33e94d7df';
+import { cambioDia, cambioHora, cambioSala } from '../dominio/jornada.js?v=eaf33e94d7df';
 // La obra se dibuja como en la app: su afiche; un programa de cortos, con los afiches de sus obras; un fotograma, enmarcado; y sin nada de eso, la boleta con el título.
 // Los dibujos se guardan: al refrescar la pantalla los afiches no parpadean.
 const dibujos = new Map(), boletaDe = (f, clase, titulo) => el('img', { className: clase, alt: '', src: _posterForma({ forma: 'boleta', title: titulo, accent: _sectionColor(f.seccion) }) });
@@ -24,7 +24,8 @@ export const estrella = llena => svg('pv-star', `<svg width="34" height="34" vie
 // La calificación ya dada, siempre en estrellas: grandes en la hoja, chicas (las del Diario) en una lista.
 const CINCO = [1, 2, 3, 4, 5], leida = (clase, n, hijos) => el('div', { className: clase, role: 'img', 'aria-label': n ? `Tu voto: ${n} de 5` : 'Sin votar' }, hijos);
 export const nota = n => leida('pv-stars-row nota', n, CINCO.map(i => estrella(i <= n)));
-export const notaChica = n => leida('dw-stars', n, CINCO.map(i => icono('starFill', `dw-star${i <= n ? ' on' : ''}`)));
+// Como en la app: solo las estrellas dadas; sin votar, una en contorno que invita.
+export const notaChica = n => leida('dw-stars', n, n ? CINCO.slice(0, n).map(() => icono('starFill', 'dw-star')) : icono('star', 'dw-star'));
 // La obra con el orden de la ficha de la app (pel-sheet): qué vi, de quién, cuándo, dónde y en qué va; debajo, a todo el ancho, solo la acción.
 // La luz sale del afiche, con el mismo muestreo de la ficha de la app.
 const luz = c => `linear-gradient(180deg,rgba(${c},.34) 0,rgba(${c},.12) 160px,transparent 320px)`;

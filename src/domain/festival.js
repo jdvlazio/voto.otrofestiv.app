@@ -18,10 +18,11 @@
 //   _venueCoords/_transport). Las sched pure fns se consumen vía
 //   fn.toString() (calc.js, sin eval desde el 26 oct). [worker-overlap] valida.
 
-import { FESTIVAL_CONFIG, DEFAULT_DURATION_MIN, FESTIVAL_BUFFER } from "../config.js?v=90e3d8cf25f1";
-import { toMin, simNow, simTodayStr, festivalEnded, _festNowMin, parseDur, durEstimada } from "./time.js?v=90e3d8cf25f1";
-import { blockDuration } from "./film.js?v=90e3d8cf25f1";
-import { screeningPassed, _classifyTodayScreenings, _endedStats, effectiveWatched, seCalifica, obrasDe } from "./film.js?v=90e3d8cf25f1";
+import { FESTIVAL_CONFIG, DEFAULT_DURATION_MIN, FESTIVAL_BUFFER } from "../config.js?v=eaf33e94d7df";
+import { toMin, simNow, simTodayStr, festivalEnded, _festNowMin, parseDur, durEstimada, porHora } from "./time.js?v=eaf33e94d7df";
+import { blockDuration } from "./film.js?v=eaf33e94d7df";
+import { funcionMovida, loQueDesplaza, screeningPlannable } from "./schedule.js?v=eaf33e94d7df";
+import { screeningPassed, _classifyTodayScreenings, _endedStats, effectiveWatched, nowMinDe, screeningNow, seCalifica, obrasDe, caida } from "./film.js?v=eaf33e94d7df";
 export function _resolveVenue(name,venues){
   if(!name) return{short:''};
   if(!venues) return{short:name};
@@ -30,6 +31,31 @@ export function _resolveVenue(name,venues){
   const nl=name.toLowerCase();
   const k=sorted.find(k=>name.startsWith(k)||name.includes(k)||nl.startsWith(k.toLowerCase())||nl.includes(k.toLowerCase()));
   return k?venues[k]:{short:name};
+}
+
+// _lugar — sede resuelta para comparar. Si el festival ya la quitó de su lista,
+// la ciudad sale del nombre («Biblioteca X - Bogotá»), que es como la escribimos.
+export function _lugar(name){
+  const v=_resolveVenue(name,(FESTIVAL_CONFIG[_activeFestId]||{}).venues||{}), m=/^(.*\S) - ([^-]+)$/.exec(name||'');
+  const short=(m&&v.short===name?m[1]:v.short||'').trim();
+  return {short, city:v.city||(m?m[2].trim():''), base:short.toLowerCase().split(/\s*[,(·–]|\s+-\s|\s+(?:sala|auditorio|edificio)\s/)[0].trim(), lat:v.lat, lng:v.lng??v.lon};
+}
+// mismaSede — ¿los dos nombres llevan al mismo lugar? Otra sala o un nombre más
+// largo no es otra sede. Las coordenadas solas no bastan: hay sedes distintas
+// con el mismo punto (Malecón y Bahía Plus, en Guatapé).
+export function mismaSede(a,b){
+  if(!a||!b||a===b) return true;
+  const x=_lugar(a), y=_lugar(b);
+  if(otraCiudad(a,b)) return false;
+  if(x.short.toLowerCase()===y.short.toLowerCase()) return true;
+  if(!x.base||x.base!==y.base) return false;
+  if(x.lat&&y.lat) return x.lat===y.lat&&x.lng===y.lng;
+  return x.short.toLowerCase()===x.base||y.short.toLowerCase()===y.base;
+}
+// otraCiudad — solo cuando se conoce la ciudad de las dos sedes.
+export function otraCiudad(a,b){
+  const x=_lugar(a).city, y=_lugar(b).city;
+  return !!(x&&y)&&x!==y;
 }
 
 // venueTravelMins/travelMins (main-thread): tiempo de viaje entre sedes vía
@@ -64,11 +90,14 @@ export function _gapSuggestion(todayDay,gapFromMin,gapToMin,lastDone,next){
     if(!fromVenue||!toVenue) return true;
     return availMin>=Math.max(FESTIVAL_BUFFER, travelMins(fromVenue,toVenue)+FESTIVAL_BUFFER);
   };
+  const _plan=savedAgenda.schedule;
+  // Lo tuyo primero: Prioridades, luego Intereses, luego el resto (27 dic 2026).
+  const _rango=f=>prioritized.has(f.title)?0:watchlist.has(f.title)?1:2;
   return FILMS.filter(f=>{
     if(f.day!==todayDay) return false;
     if(watched.has(f.title)) return false;
-    if(savedAgenda.schedule.some(s=>s._title===f.title)) return false;
-    if(screeningPassed(f)) return false;
+    if(_plan.some(s=>s._title===f.title&&!caida(s))) return false;
+    if(!screeningPlannable(f)) return false;   // ni pasada, ni cancelada, ni solo con invitación
     const fStart=toMin(f.time);
     // blockDuration: una obra anclada OCUPA su función entera (un corto de 5 min
     // en un bloque de 111 no "cabe" en un hueco de 30). Antes: parseInt(duration).
@@ -77,8 +106,8 @@ export function _gapSuggestion(todayDay,gapFromMin,gapToMin,lastDone,next){
     // Viaje desde la anterior y hacia la siguiente (si las hay).
     if(lastDone&&!_reachOK(lastDone.venue,f.venue,fStart-gapFromMin)) return false;
     if(next&&!_reachOK(f.venue,next.venue,gapToMin-fEnd)) return false;
-    return true;
-  })[0]||null;
+    return !loQueDesplaza(_plan,f).length; // el mismo criterio de choque que al agendar
+  }).sort((a,b)=>_rango(a)-_rango(b))[0]||null;
 }
 
 export function _getFestivalPhase(){
@@ -92,9 +121,14 @@ export function _getFestivalPhase(){
 
   const todayStr=simTodayStr();
   const todayDay=DAY_KEYS.find(d=>FESTIVAL_DATES[d]===todayStr);
+  // Pasada la medianoche, la función de anoche sigue siendo la que está en curso.
+  const anoche=savedAgenda.schedule.find(s=>s.day!==todayDay&&!s.info&&!caida(s)&&!funcionMovida(s,FILMS)&&screeningNow(s,nowMinDe(s)));
+  if(anoche) return{phase:'next',next:anoche,minsUntil:0,isNow:true};
   if(!todayDay) return null;
   const todayScreenings=savedAgenda.schedule
-    .filter(s=>s.day===todayDay&&!s.info)   // una abierta no es «la próxima»: no tiene hora a la que llegar
+    // Ni una caída (cancelada o retirada: la próxima es la siguiente que sí va),
+    // ni una abierta (no tiene hora a la que llegar) ni una que el festival pasó a OTRO día o a otra ciudad.
+    .filter(s=>{ if(s.day!==todayDay||s.info||caida(s)) return false; const m=funcionMovida(s,FILMS); return !m||(m.day===todayDay&&!otraCiudad(s.venue,m.venue)); })
     .sort((a,b)=>toMin(a.time)-toMin(b.time));
   if(!todayScreenings.length) return null;
 
@@ -171,11 +205,11 @@ export function planRecap(){
   // Solo lo que FALTA (auditoría UX Writer, 10 oct): «Voy a ver» es futuro, y a
   // mitad del festival el Plan entero contaba también lo ya visto. Fuera las
   // funciones a las que ya no se llega (screeningPassed) y lo marcado como visto.
-  const sch=((savedAgenda&&savedAgenda.schedule)||[]).filter(s=>s&&s._title&&!screeningPassed(s)&&!watched.has(s._title));
+  const sch=((savedAgenda&&savedAgenda.schedule)||[]).filter(s=>s&&s._title&&!caida(s)&&!screeningPassed(s)&&!watched.has(s._title));
   const _vs=(FESTIVAL_CONFIG[_activeFestId]||{}).venues||{};
   const dias=new Set(), sedes=new Set(), ciudades=new Set(), vistos=new Set();
   const obras=[], prios=[];
-  sch.slice().sort((a,b)=>(a.day+a.time).localeCompare(b.day+b.time)).forEach(s=>{
+  sch.slice().sort((a,b)=>a.day.localeCompare(b.day)||porHora(a,b)).forEach(s=>{
     dias.add(s.day);
     if(s.venue){ const r=_resolveVenue(s.venue,_vs); sedes.add(r.short||s.venue); if(r.city) ciudades.add(r.city); }
     if(vistos.has(s._title)) return; // un taller de dos sesiones es UNA entrada
@@ -204,7 +238,7 @@ export function recuentoDe({films, vistas, schedule, meta, ratings, venues}){
   (films||[]).forEach(f=>{ if(!_byTitle.has(f.title)) _byTitle.set(f.title,[]); _byTitle.get(f.title).push(f); });
   // Función conocida por título: el Plan manda (es la elección), luego watchedMeta.
   const _fn=new Map();
-  (schedule||[]).forEach(s=>{ if(s&&s._title&&s.day&&!_fn.has(s._title)) _fn.set(s._title,{day:s.day,time:s.time||'',venue:s.venue||''}); });
+  (schedule||[]).forEach(s=>{ if(s&&s._title&&s.day&&!caida(s)&&!_fn.has(s._title)) _fn.set(s._title,{day:s.day,time:s.time||'',venue:s.venue||''}); });
   Object.entries(meta||{}).forEach(([t,m])=>{ if(m&&m.day&&!_fn.has(t)) _fn.set(t,m); });
   const _vs=venues||{};
   const _city=v=>v?(_resolveVenue(v,_vs).city||''):'';

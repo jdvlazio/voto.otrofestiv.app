@@ -10,11 +10,13 @@
 //   savedAgenda,DAY_KEYS). DAY_ABBR/DAY_NUM: objetos mutados por loadFestival via
 //   el binding importado (mutacion de objeto, OK en ESM).
 
-import { FESTIVAL_CONFIG, SECTION_COLORS, SECTION_EN, ARCHETYPE_COLORS, SECTION_ARCHETYPES } from "../config.js?v=90e3d8cf25f1";
-import { toMin } from "../domain/time.js?v=90e3d8cf25f1";
-import { _djb2, _mulberry32 } from "../domain/film.js?v=90e3d8cf25f1";
-import { t } from "../i18n/i18n.js?v=90e3d8cf25f1";
-import { state } from "../state/state.js?v=90e3d8cf25f1";
+import { FAMILIA, familiaActividad } from './actividades.js?v=eaf33e94d7df';
+import { FESTIVAL_CONFIG, SECTION_COLORS, SECTION_EN, ARCHETYPE_COLORS, SECTION_ARCHETYPES } from "../config.js?v=eaf33e94d7df";
+import { toMin } from "../domain/time.js?v=eaf33e94d7df";
+import { _djb2, _mulberry32 } from "../domain/film.js?v=eaf33e94d7df";
+import { t } from "../i18n/i18n.js?v=eaf33e94d7df";
+import { state } from "../state/state.js?v=eaf33e94d7df";
+import { hrefMesa } from "./mesa-perezosa.js?v=eaf33e94d7df";
 
 export function makeProgramPoster(state, title, duration, section, opts){
   const {FILMS, _lang} = state.snapshot();
@@ -150,7 +152,8 @@ export function _sala(hex){
   const q=Math.cbrt(0.0883024619*r+0.2817188376*g+0.6299787005*b);
   const A=1.9779984951*l-2.4285922050*m+0.4505937099*q;
   const B=0.0259040371*l+0.7827717662*m-0.8086757660*q;
-  const hue=Math.atan2(B,A), L=0.66, C=0.075;
+  let hue=Math.atan2(B,A); const L=0.66, C=0.075;
+  if(hue>-2.36&&hue<-1.48) hue=-0.8; // los azules giran al morado (Juan, 30 dic 2026: «el azul lo quiero erradicar»)
   const a2=C*Math.cos(hue), b2=C*Math.sin(hue);
   const l3=Math.pow(L+0.3963377774*a2+0.2158037573*b2,3);
   const m3=Math.pow(L-0.1055613458*a2-0.0638541728*b2,3);
@@ -202,6 +205,63 @@ export function _secLabelFull(sec){
   const label=_secLabel(sec);
   return isEmoji?`${first} ${label}`:label;
 }
+
+// tituloCortes — al partir un título en dos renglones, artículos y preposiciones bajan
+// con lo suyo, y un número final no queda solo («Animación / 2»). Un guion tampoco cuelga:
+// baja con lo que sigue, y si después va una sola palabra, con la de antes también.
+const _DEBILES=new Set('a al ante con de del e el en la las lo los o para por que sin su un una y sobre entre desde hasta hacia the of and an in on to for with'.split(' '));
+const _GUION=/^[—–-]$/;
+export const tituloCortes=x=>String(x||'').split(' ').reduce((r,w,i,l)=>r+(i?(l[i-1]==='+'||_DEBILES.has(l[i-1].toLowerCase())||(i===l.length-1&&/^\d{1,4}$/.test(w))||_GUION.test(l[i-1])||(i===l.length-2&&_GUION.test(w))?'\u00a0':' '):'')+w,'');
+// tituloHTML — el título en pantalla, con jerarquía (29 dic 2026). Un nombre largo entero en
+// negrita es un ladrillo, se corte o no. Si trae su propia pausa («… (Primer Bloque)»,
+// «A + B + C», «Venezuela: latidos…») lo que sigue baja como subtítulo, más suave; y si arranca
+// con lo que ES («Charla: …», «Programa 1: …»), eso sube como antetítulo y lo fuerte es el tema.
+// En listas cada nivel tiene su tope de renglones; en la ficha se lee completo.
+const _PAUSA=/: | [—–|-] | (?=[+/] )| (?=\([^)]*\)$)| (?="[^"]*"$)|\. /g;
+const _GENERICO=/^(clase maestra.*|m[aá]ster ?class|(micro)?taller|taller (central|nuestro talento)|charla( virtual)?|mesa redonda|conversatorio|di[aá]logo|panel|cine ?foro|conferencia|encuentro|lanzamiento|presentación( del libro)?|proyección|exposición|exhibición|laboratorio|caso de estudio|detrás de|premiación|clausura|performance|cortos|shorts|storytellers|tribeca now presents|opening night|closing night|programa \d+)$/i;
+// La primera pausa que no deje el nombre a medias («…y proyección de», «Vol», «Prog»).
+const _parte=(s,min)=>{
+  if(s.length>min) for(const m of s.matchAll(_PAUSA)){
+    const a=s.slice(0,m.index), b=s.slice(m.index+m[0].length), u=a.split(' ').pop();
+    if(a.length>2&&b.length>2&&(m[0]===': '||!_DEBILES.has(u.toLowerCase()))&&(m[0]!=='. '||(/\p{L}{4}$/u.test(u)&&u!=='Prog'))) return [a,m[0],b];
+  }
+  return [s,'',''];
+};
+const _sinMarco=s=>/^(\([^)]*\)|"[^"]*")$/.test(s)?s.slice(1,-1):s;
+export function tituloPartes(x){
+  const s=String(x||'').replace(/\u00a0/g,' ').trim(), [a,sep,b]=_parte(s,0);
+  if(b&&_GENERICO.test(a)&&!/^[+/(]/.test(b)){
+    const [c,sep2,d]=_parte(_sinMarco(b),30); return {ante:a,sepA:sep,main:c,sep:sep2,sub:_sinMarco(d)};
+  }
+  const mas=s.length>30?s.indexOf(' + '):-1; // un compuesto se parte en su primera obra
+  const [c,sep3,d]=mas>2?[s.slice(0,mas),' ',s.slice(mas+1)]:_parte(s,30);
+  return d?{main:c,sep:sep3,sub:_sinMarco(d)}:{main:s};
+}
+// Cuántas obras más trae un compuesto: «+ B + C» son 2; «+ 6 Obras», 6.
+export const obrasDeMas=sub=>{ const n=/^\+ (\d+) obras?$/i.exec(sub||''); return n?+n[1]:/^\+ /.test(sub||'')?sub.split(/(?:^| )\+ /).length-1:0; };
+// tituloFrase — el título DENTRO de una frase (aviso, botón): entero si es corto; si no, su
+// nombre principal, cortado entre palabras y sin perder el número que lo distingue.
+export function tituloFrase(x,max=40){
+  const dt=parseProgramTitle(x||'').displayTitle.replace(/\u00a0/g,' ');
+  if(dt.length<=max) return dt;
+  // lo que lo distingue de su hermano se queda: «… Programa 2», «… Martes»
+  const p=tituloPartes(dt), c=p.main, h=p.sub&&p.sub.length<=12?' '+p.sub:'';
+  if(c.length+(h&&p.sep.length+p.sub.length)<=max) return h?c+p.sep+p.sub:c;
+  const n=h||/ \d{1,3}$/.exec(c)?.[0]||'', w=c.slice(0,max-n.length+1).split(' ').slice(0,-1);
+  while(w.length>1&&_DEBILES.has(w[w.length-1].toLowerCase())) w.pop();
+  return w.join(' ').replace(/[\s,;:–—-]+$/,'')+'…'+n;
+}
+export function tituloHTML(x,cola=''){
+  const p=tituloPartes(x), cortes=s=>escXML(tituloCortes(s)), may=s=>cortes(s[0].toUpperCase()+s.slice(1)), corto=p.main.length<=36;
+  const nivel=p.ante?(corto?'':' tt-extra'):(corto?' dos':'');
+  return `${p.ante?`<span class="tt-ante">${cortes(p.ante)}</span><span class="tt-sep">${p.sepA}</span>`:''}<span class="tt">${p.ante?may(p.main):cortes(p.main)}${cola}</span>${p.sub?`<span class="tt-sep">${p.sep}</span><span class="tt-sub${nivel}">${may(p.sub)}</span>`:''}`;
+}
+// seccionFila — la sección bajo el título en las listas. Si repite el título (un programa
+// que ES su sección: «Muestra de Cortometrajes BIFF Bang»), no se escribe dos veces.
+const _plano=x=>String(x||'').replace(/\u00a0/g,' ').trim().toLowerCase();
+export const seccionFila=f=>_plano(_secLabel((f&&f.section)||''))===_plano(f&&parseProgramTitle(f.title).displayTitle)?'':_secDosCol(_secLabelFull((f&&f.section)||''));
+// El emoji va en su columna: el segundo renglón arranca bajo el texto, no bajo el emoji.
+export const _secDosCol=s=>{ const m=s.match(/^(\S*\p{Extended_Pictographic}\S*|\p{RI}{2}) (.+)$/u); return m?`<span class="sec-fila"><span class="sec-emo">${m[1]}</span> <span>${tituloCortes(m[2])}</span></span>`:tituloCortes(s); };
 
 // Escape XML único para todo texto que va dentro de un <text> de SVG data-URI
 // (pósters generativos). Sin esto, un '&' (ej. "Apertura & Galas" / "Reunions &
@@ -385,13 +445,13 @@ export function _buildPosterMini({accent, title, esPrograma}){
     +`<stop offset="0" stop-color="${_acc}" stop-opacity=".28"/>`
     +`<stop offset="1" stop-color="${_acc}" stop-opacity="0"/>`
     +`</radialGradient></defs>`
-    +`<rect width="${VW}" height="${VH}" fill="#0B0A08"/>`
+    +`<rect width="${VW}" height="${VH}" fill="#000000"/>`
     +`<rect width="${VW}" height="${VH}" fill="url(#lz)"/>`
     +`<rect width="${VW}" height="${0.25*U}" fill="${_acc}"/>`;
   let cuerpo='';
   const _m=esPrograma&&String(title||'').match(/(?:programa|program|programme|prog\.?|pgm)\s*0?(\d+)/i);
   if(_m){
-    cuerpo=`<text x="${M}" y="${VH-M}" font-family="-apple-system,BlinkMacSystemFont,sans-serif" font-size="${5*U}" font-weight="800" fill="#F0EDE8">${escXML(_m[1])}</text>`;
+    cuerpo=`<text x="${M}" y="${VH-M}" font-family="-apple-system,BlinkMacSystemFont,sans-serif" font-size="${5*U}" font-weight="800" fill="#F3F3F4">${escXML(_m[1])}</text>`;
   } else {
     // Sin ordinal: la boleta vacía, la misma de la ficha (Juan, 31 oct 2026:
     // las figuras geométricas al azar se eliminan por completo).
@@ -507,7 +567,7 @@ export function _buildPosterV16({accent, headerLabel, title, num, dato, firma, k
   // justo en 11,25u metía las colas de la «g» y la «p» fuera de la retícula.
   const datoY=VH-M-datoFS*0.30;
   const datoText=datoStr
-    ? _lineaSVG(datoStr, {x:M, y:datoY, fs:datoFS, ls:datoFS*0.02, fill:'#888', boxW:CW, upper:false})
+    ? _lineaSVG(datoStr, {x:M, y:datoY, fs:datoFS, ls:datoFS*0.02, fill:'#8E9196', boxW:CW, upper:false})
     : '';
   // FIRMA de curaduría — línea propia en itálica sobre el dato, a 1,5·fs. Solo
   // llega cuando el llamador la permite (título simple: la regla de carga manda
@@ -515,7 +575,7 @@ export function _buildPosterV16({accent, headerLabel, title, num, dato, firma, k
   const _firmaStr=String(firma||'').trim();
   const firmaY=_firmaStr?(datoStr?datoY-datoFS*1.5:datoY):null;
   const firmaText=_firmaStr
-    ? `<text x="${M}" y="${round(firmaY)}" font-family="${FONT}" font-size="${datoFS}" font-style="italic" font-weight="600" fill="#888">${escXML(_firmaStr)}</text>`
+    ? `<text x="${M}" y="${round(firmaY)}" font-family="${FONT}" font-size="${datoFS}" font-style="italic" font-weight="600" fill="#8E9196">${escXML(_firmaStr)}</text>`
     : '';
 
   // Título — anclado abajo, sobre el dato (y sobre la firma si la hay)
@@ -579,7 +639,7 @@ export function _buildPosterV16({accent, headerLabel, title, num, dato, firma, k
     const _partes=[];
     _re.forEach((f,i)=>{
       f.lines.forEach(l=>{ _y+=_lh;
-        _partes.push(_lineaSVG(l,{x:M, y:_y, fs:_fs, ls:_fs*-0.02, fill:'#F0EDE8', boxW:CW, upper:false})); });
+        _partes.push(_lineaSVG(l,{x:M, y:_y, fs:_fs, ls:_fs*-0.02, fill:'#F3F3F4', boxW:CW, upper:false})); });
       if(i<_re.length-1){
         // el «+» centrado en el gap: 0,6u, apoyado en su tercio para ópticamente
         // caer en el medio del aire, no en su borde superior. Subió de 0,5u a
@@ -600,7 +660,7 @@ export function _buildPosterV16({accent, headerLabel, title, num, dato, firma, k
     // bajo a propósito — recortar el nombre del festival está prohibido.
     const tStartY=tTop-(ttl.lines.length-1)*ttl.lh;
     ttlText=ttl.lines.map((l,i)=>_lineaSVG(l,
-      {x:M, y:tStartY+i*ttl.lh, fs:ttl.fs, ls:ttl.fs*-0.02, fill:'#F0EDE8', boxW:CW, upper:false})).join('');
+      {x:M, y:tStartY+i*ttl.lh, fs:ttl.fs, ls:ttl.fs*-0.02, fill:'#F3F3F4', boxW:CW, upper:false})).join('');
   }
 
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VW} ${VH}">
@@ -608,7 +668,7 @@ export function _buildPosterV16({accent, headerLabel, title, num, dato, firma, k
       <stop offset="0" stop-color="${accent}" stop-opacity=".28"/>
       <stop offset="1" stop-color="${accent}" stop-opacity="0"/>
     </radialGradient></defs>
-    <rect width="${VW}" height="${VH}" fill="#0B0A08"/>
+    <rect width="${VW}" height="${VH}" fill="#000000"/>
     <rect x="${round(VW*0.45)}" y="${round(VH*0.55)}" width="${round(VW*0.55)}" height="${round(VH*0.45)}" fill="url(#lz)"/>
     <rect width="${VW}" height="${round(0.25*U)}" fill="${accent}"/>
     ${secText}
@@ -634,7 +694,7 @@ export function _buildPosterV16({accent, headerLabel, title, num, dato, firma, k
 // muchas mesas en el mismo documento y `url(#id)` resuelve al primero.
 let _mesaN=0;
 export function makeMesaDeLuzSVG({modules, accent, dato, semilla}){
-  const VW=120, VH=180, MESA='#100E0C', FILO='#2A2622';
+  const VW=120, VH=180, MESA='#0C0D0F', FILO='#232427';
   const r=n=>+(+n).toFixed(2);
   const n=modules.length;
   // UID por DIBUJO, no por contenido: la misma mesa se pinta en la grilla y en
@@ -689,7 +749,7 @@ export function makeMesaDeLuzSVG({modules, accent, dato, semilla}){
     let cuerpo;
     if(m.kind==='afiche'){
       cuerpo=`<rect x="${r(x)}" y="${r(y)}" width="${r(tw)}" height="${r(th)}" rx="${r(rad)}" fill="${FILO}"/>`
-        +`<image href="${escXML(m.src)}" x="${r(x+filo)}" y="${r(y+filo)}" width="${r(tw-2*filo)}" height="${r(th-2*filo)}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/>`;
+        +`<image ${hrefMesa(m.src,escXML(m.src))} x="${r(x+filo)}" y="${r(y+filo)}" width="${r(tw-2*filo)}" height="${r(th-2*filo)}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/>`;
     } else {
       // La boleta, como afuera de la mesa (Juan, 31 oct: el hueso «se sale de
       // la identidad»): negro con la luz de sección, (fotograma), título si hay
@@ -698,7 +758,7 @@ export function makeMesaDeLuzSVG({modules, accent, dato, semilla}){
       let foto='', tTop=y+pad;
       if(m.kind==='foto'&&m.src){
         const fw=tw-2*pad, fh=fw*9/16;
-        foto=`<image href="${escXML(m.src)}" x="${r(x+pad)}" y="${r(y+pad)}" width="${r(fw)}" height="${r(fh)}" preserveAspectRatio="xMidYMid slice"/>`;
+        foto=`<image ${hrefMesa(m.src,escXML(m.src))} x="${r(x+pad)}" y="${r(y+pad)}" width="${r(fw)}" height="${r(fh)}" preserveAspectRatio="xMidYMid slice"/>`;
         tTop+=fh+pad*0.6;
       }
       let ttl='';
@@ -709,12 +769,12 @@ export function makeMesaDeLuzSVG({modules, accent, dato, semilla}){
       if(m.title){
         const fs=tw/9, bw=tw-2*pad, W=_medidor(fs), L=_fitLines(String(m.title),{boxW:bw, boxH:1e4, maxLines:3, fsMax:fs, fsMin:fs, lhRatio:1.12});
         L.lines=L.lines.map(l=>{ if(W(l)<=bw) return l; let c=l; while(c.length>1&&W(c+'…')>bw) c=c.slice(0,-1); return c.trimEnd()+'…'; });
-        ttl=L.lines.map((l,j)=>`<text x="${r(x+pad)}" y="${r(tTop+fs*0.9+j*L.lh)}" font-family="-apple-system,BlinkMacSystemFont,sans-serif" font-size="${r(fs)}" font-weight="800" fill="#F0EDE8">${escXML(l)}</text>`).join('');
+        ttl=L.lines.map((l,j)=>`<text x="${r(x+pad)}" y="${r(tTop+fs*0.9+j*L.lh)}" font-family="-apple-system,BlinkMacSystemFont,sans-serif" font-size="${r(fs)}" font-weight="800" fill="#F3F3F4">${escXML(l)}</text>`).join('');
       }
       const mu=tw*0.05;
-      cuerpo=`<g clip-path="url(#${id})"><rect x="${r(x)}" y="${r(y)}" width="${r(tw)}" height="${r(th)}" fill="#100E0C"/>`
+      cuerpo=`<g clip-path="url(#${id})"><rect x="${r(x)}" y="${r(y)}" width="${r(tw)}" height="${r(th)}" fill="#0C0D0F"/>`
         +`<rect x="${r(x)}" y="${r(y)}" width="${r(tw)}" height="${r(th)}" fill="url(#${UID}-bl)"/>`+foto+ttl
-        +`<line x1="${r(x+pad*0.8)}" y1="${r(trY)}" x2="${r(x+tw-pad*0.8)}" y2="${r(trY)}" stroke="#F0EDE8" stroke-opacity=".22" stroke-width="${r(tw*0.012)}" stroke-dasharray="${r(tw*0.03)} ${r(tw*0.03)}"/>`
+        +`<line x1="${r(x+pad*0.8)}" y1="${r(trY)}" x2="${r(x+tw-pad*0.8)}" y2="${r(trY)}" stroke="#F3F3F4" stroke-opacity=".22" stroke-width="${r(tw*0.012)}" stroke-dasharray="${r(tw*0.03)} ${r(tw*0.03)}"/>`
         +`<circle cx="${r(x)}" cy="${r(trY)}" r="${r(mu)}" fill="${MESA}"/><circle cx="${r(x+tw)}" cy="${r(trY)}" r="${r(mu)}" fill="${MESA}"/>`
         +`<rect x="${r(x)}" y="${r(y+th*0.955)}" width="${r(tw)}" height="${r(th*0.045)}" fill="${accent}"/></g>`;
     }
@@ -731,7 +791,7 @@ export function makeMesaDeLuzSVG({modules, accent, dato, semilla}){
       svg:`<g transform="rotate(${r(rot)} ${r(cx)} ${r(cy)})">${halo}<g filter="url(#${UID}-s${nivel})">${cuerpo}</g></g>`};
   }).sort((a,b)=>a.z-b.z).map(p=>p.svg).join('');
   const datoFS=VW*0.05;
-  const datoTxt=dato?_lineaSVG(dato,{x:7.5, y:VH-6.5, fs:datoFS, ls:datoFS*0.02, fill:'#8A847B', boxW:VW-15, upper:false}):'';
+  const datoTxt=dato?_lineaSVG(dato,{x:7.5, y:VH-6.5, fs:datoFS, ls:datoFS*0.02, fill:'#8E9196', boxW:VW-15, upper:false}):'';
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VW} ${VH}"><defs>${defs}</defs>`
     +`<rect width="${VW}" height="${VH}" fill="${MESA}"/>`
     +`<rect width="${VW}" height="${VH}" filter="url(#${UID}-gr)"/>`
@@ -816,7 +876,15 @@ function _emparejar(U, W, boxW, n){
   rec(0,[]);
   return best&&best.ls;
 }
+// Si el título entero no entra, la boleta dice su nombre principal en vez de cortarlo con «…»
+// (la lista y la ficha llevan el resto al lado): primero sin lo genérico, después sin subtítulo.
 function _tituloFijo(str, boxW, maxLines){
+  const p=tituloPartes(str), may=x=>x[0].toUpperCase()+x.slice(1);
+  const op=[str]; if(p.ante) op.push(may(p.main)+(p.sub?p.sep+p.sub:'')); if(p.ante||p.sub) op.push(may(p.main));
+  let r; for(const o of op){ r=_acomoda(o, boxW, maxLines); if(!r.corta) break; }
+  return r;
+}
+function _acomoda(str, boxW, maxLines){
   const s=String(str||'').trim();
   if(!s) return {lines:[], fs:_TIT, lh:_TIT*1.18};
   let fs=_TIT, W=_medidor(fs);
@@ -835,7 +903,7 @@ function _tituloFijo(str, boxW, maxLines){
     while(u.length>1&&W(u.join(' ')+'…')>boxW) u.pop();
     L[maxLines-1]=u.join(' ').replace(/[\s.,;:–—-]+$/,'')+'…';
   }
-  return {lines:L, fs:+fs.toFixed(2), lh:+(fs*1.18).toFixed(2)};
+  return {lines:L, corta:lleno.length>maxLines, fs:+fs.toFixed(2), lh:+(fs*1.18).toFixed(2)};
 }
 // Las líneas del título para el marco HTML de la boleta con fotograma: mismo
 // corte «emparejar» que los SVG, y el tamaño como fracción del ancho (cqi),
@@ -857,7 +925,7 @@ function _tipoDelTitulo(title, label){
   return resto?{label:m[1].toUpperCase(), title:resto[0].toUpperCase()+resto.slice(1)}:{label, title};
 }
 export function _posterForma({forma, accent, label, title, dato}){
-  const VW=120, VH=180, CW=VW-2*_PAD, FONDO='#100E0C', NEGRO='#0B0A08';
+  const VW=120, VH=180, CW=VW-2*_PAD, FONDO='#0C0D0F', NEGRO='#000000';
   const r=n=>+n.toFixed(2);
   const acc=accent||'#F59E0B';
   const _dato=String(dato||'').trim();
@@ -874,27 +942,27 @@ export function _posterForma({forma, accent, label, title, dato}){
       +rot.lines.map((l,i)=>_txt(l,_PAD,bandH-6*_PX-(rot.lines.length-1-i)*rot.lh-rot.fs*0.2,rot.fs,NEGRO,{ls:rot.fs*0.16})).join('');
     const ttl=_tituloFijo(title, CW*0.97, 6);
     const ultima=(_dato?datoY-_DAT-4*_PX:datoY)-ttl.fs*0.05;
-    cuerpo+=ttl.lines.map((l,i)=>_txt(l,_PAD,ultima-(ttl.lines.length-1-i)*ttl.lh,ttl.fs,'#F0EDE8')).join('');
+    cuerpo+=ttl.lines.map((l,i)=>_txt(l,_PAD,ultima-(ttl.lines.length-1-i)*ttl.lh,ttl.fs,'#F3F3F4')).join('');
   } else {
     const talon=VH*0.09, trY=VH-talon;
     const ttl=_tituloFijo(title, CW*0.97, 6);
     const y0=13*_PX+ttl.fs*0.9;
-    cuerpo+=ttl.lines.map((l,i)=>_txt(l,_PAD,y0+i*ttl.lh,ttl.fs,'#F0EDE8')).join('');
+    cuerpo+=ttl.lines.map((l,i)=>_txt(l,_PAD,y0+i*ttl.lh,ttl.fs,'#F3F3F4')).join('');
     const dY=trY-8*_PX;
-    if(_dato) cuerpo+=_txt(_dato,_PAD,dY,_DAT,'#8A847B',{w:500});
+    if(_dato) cuerpo+=_txt(_dato,_PAD,dY,_DAT,'#8E9196',{w:500});
     // La marca (Juan, 31 oct 2026, opción B): el anillo de Otrofestiv abajo a la
     // derecha, a la altura de la duración. En la ficha la boleta va sin título
     // y sin ella quedaba vacía. Hueso atenuado: el ámbar es del talón.
     const mk=13*_PX, mx=VW-8*_PX-mk, my=trY-6*_PX-mk, u=mk/24;
-    cuerpo+=`<g transform="translate(${r(mx)} ${r(my)}) scale(${r(u)})" fill="#F0EDE8" fill-opacity=".55">`
-      +`<circle cx="12" cy="12" r="9.5" fill="none" stroke="#F0EDE8" stroke-opacity=".55" stroke-width="3.4"/>`
+    cuerpo+=`<g transform="translate(${r(mx)} ${r(my)}) scale(${r(u)})" fill="#F3F3F4" fill-opacity=".55">`
+      +`<circle cx="12" cy="12" r="9.5" fill="none" stroke="#F3F3F4" stroke-opacity=".55" stroke-width="3.4"/>`
       +[[8.6,7.6],[10.9,7.6],[13.2,7.6],[8.6,9.9],[10.9,9.9],[13.2,9.9],[8.6,12.2],[10.9,12.2],[8.6,14.5]]
         .map(([x,y])=>`<rect x="${x}" y="${y}" width="1.9" height="1.9" rx=".3"/>`).join('')+`</g>`;
-    cuerpo+=`<line x1="${r(9*_PX)}" y1="${r(trY)}" x2="${r(VW-9*_PX)}" y2="${r(trY)}" stroke="#F0EDE8" stroke-opacity=".22" stroke-width="${r(_PX)}" stroke-dasharray="3 3"/>`
+    cuerpo+=`<line x1="${r(9*_PX)}" y1="${r(trY)}" x2="${r(VW-9*_PX)}" y2="${r(trY)}" stroke="#F3F3F4" stroke-opacity=".22" stroke-width="${r(_PX)}" stroke-dasharray="3 3"/>`
       +`<circle cx="0" cy="${r(trY)}" r="${r(6*_PX)}" fill="${NEGRO}"/><circle cx="${VW}" cy="${r(trY)}" r="${r(6*_PX)}" fill="${NEGRO}"/>`
       +`<rect y="${r(VH-3*_PX)}" width="${VW}" height="${r(3*_PX)}" fill="${acc}"/>`;
   }
-  const datoEsc=(forma==='escarapela'&&_dato)?_txt(_dato,_PAD,datoY,_DAT,'#8A847B',{w:500}):'';
+  const datoEsc=(forma==='escarapela'&&_dato)?_txt(_dato,_PAD,datoY,_DAT,'#8E9196',{w:500}):'';
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VW} ${VH}">`
     +`<defs><radialGradient id="lz" cx="1" cy="1" r="1"><stop offset="0" stop-color="${acc}" stop-opacity=".38"/><stop offset="1" stop-color="${acc}" stop-opacity="0"/></radialGradient>`
     +`<filter id="gr"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0"/></filter></defs>`
@@ -919,124 +987,118 @@ export function makeEventPoster(state,title,duration,eventKind,section,opts){
   // lo llaman SIN sección, así que un 'charla' sin entrada caería al genérico
   // EVENTO en Mi Plan y en la agenda — peor que el PONENCIA de hoy.
   const _kindMapES={
-    'ponencia':     {accent:'#F59E0B', headerLabel:'PONENCIA'},
-    'charla':       {accent:'#F59E0B', headerLabel:'CHARLA'},
+    'ponencia':     {headerLabel:'PONENCIA'},
+    'charla':       {headerLabel:'CHARLA'},
     // 'taller' ya estaba EN EL DATO (FICMA, 8 actividades) sin entrada en el mapa:
     // esas cards mostraban el genérico EVENTO. Es la otra mitad del vocabulario de
     // la Franja Académica —«TALLERES y CHARLAS»— y no necesita migración.
-    // Accent ámbar como charla/ponencia: las tres son la franja académica. Si Juan
-    // prefiere distinguirlas, es cambiar este color y nada más.
-    'taller':       {accent:'#F59E0B', headerLabel:'TALLER'},
+    'taller':       {headerLabel:'TALLER'},
     // «seminario» llegó con VARTEX 14: es la misma franja académica que taller
     // y charla, y sin entrada aquí su card mostraba el genérico EVENTO.
-    'seminario':    {accent:'#F59E0B', headerLabel:'SEMINARIO'},
+    'seminario':    {headerLabel:'SEMINARIO'},
     // «foro» y «debate» llegaron con Cinemancia 2026: su Foro de la Crítica son
     // cuatro sesiones y el debate «Todos los planos del mundo» una. Mismo ámbar
     // de la franja académica; sin entrada aquí su card mostraba EVENTO genérico.
-    'foro':         {accent:'#F59E0B', headerLabel:'FORO'},
+    'foro':         {headerLabel:'FORO'},
     // «conversatorio», «torneo», «visita guiada» y «evento» llegaron con Itagüí
     // 9: son las palabras que su lámina imprime. Sin entrada acá sus cards
-    // decían el genérico EVENTO, que es justo lo que [event-kind-conocido]
-    // existe para impedir. Conversatorio va con el ámbar de la franja
-    // académica; el torneo y la visita guiada NO son academia, son actividades
-    // de la ciudad, así que comparten el tono de «convite».
-    'conversatorio':{accent:'#F59E0B', headerLabel:'CONVERSATORIO'},
-    'torneo':       {accent:'#22C55E', headerLabel:'TORNEO'},
-    'visita guiada':{accent:'#22C55E', headerLabel:'VISITA GUIADA'},
-    'evento':       {accent:'#22C55E', headerLabel:'EVENTO'},
-    'debate':       {accent:'#F59E0B', headerLabel:'DEBATE'},
+    // decían el genérico EVENTO, que es justo lo que [event-kind-conocido] impide.
+    'conversatorio':{headerLabel:'CONVERSATORIO'},
+    'torneo':       {headerLabel:'TORNEO'},
+    'visita guiada':{headerLabel:'VISITA GUIADA'},
+    'evento':       {headerLabel:'EVENTO'},
+    'debate':       {headerLabel:'DEBATE'},
     // «diálogo» llegó con QAFF Bogotá: sus «Diálogos Improbables» son once mesas
     // con moderador y panelistas —la mitad del programa de las universidades—.
     // Mismo ámbar de la franja de conversación; sin entrada aquí, once cards
     // mostraban EVENTO genérico. Se conserva la palabra del festival.
-    'dialogo':      {accent:'#F59E0B', headerLabel:'DIÁLOGO'},
+    'dialogo':      {headerLabel:'DIÁLOGO'},
     // «vernissage» no es franja académica: es la apertura de una exposición, con
     // entrada libre. Azul de «encuentro». La palabra es la misma en español,
     // inglés y francés, y es la que usa la Alianza Francesa: no se traduce.
-    'vernissage':   {accent:'#378ADD', headerLabel:'VERNISSAGE'},
-    'masterclass':  {accent:'#7F77DD', headerLabel:'MASTERCLASS'},
-    'encuentro':    {accent:'#378ADD', headerLabel:'ENCUENTRO'},
-    'cineconcierto':{accent:'#D85A30', headerLabel:'CINECONCIERTO'},
+    'vernissage':   {headerLabel:'VERNISSAGE'},
+    'masterclass':  {headerLabel:'MASTERCLASS'},
+    'encuentro':    {headerLabel:'ENCUENTRO'},
+    'cineconcierto':{headerLabel:'CINECONCIERTO'},
     // «live cinema» llegó con VARTEX 14: actuación audiovisual en vivo, prima
     // del cineconcierto. Se conserva la palabra del festival, no se traduce a
     // «cineconcierto», que es de otros festivales.
-    'live cinema':  {accent:'#D85A30', headerLabel:'LIVE CINEMA'},
+    'live cinema':  {headerLabel:'LIVE CINEMA'},
         // SiembraFest 11 nombra tres bandas más, y sin entrada aquí sus cards
     // mostraban EVENTO genérico. «Convite» es la palabra del festival para la
     // conversación con la comunidad —no es un foro ni una charla, y no se
     // traduce: es cine al campo—. «Apertura» hereda el ámbar oscuro de la gala.
     // «Experiencia» es la maratón fotográfica: se recorre, no se asiste.
-    'apertura':     {accent:'#BA7517', headerLabel:'APERTURA'},
-    'convite':      {accent:'#F59E0B', headerLabel:'CONVITE'},
-    'experiencia':  {accent:'#378ADD', headerLabel:'EXPERIENCIA'},
-    'awards':       {accent:'#BA7517', headerLabel:'AWARDS SCREENINGS'},
+    'apertura':     {headerLabel:'APERTURA'},
+    'convite':      {headerLabel:'CONVITE'},
+    'experiencia':  {headerLabel:'EXPERIENCIA'},
+    'awards':       {headerLabel:'AWARDS SCREENINGS'},
     // «clausura», la gala de cierre, simétrica con «apertura» y con su ámbar.
     // NO es 'awards': ese rótulo llegó con los Award Screenings de TIFF, que son
     // REPROYECCIONES de premiadas, y su etiqueta está en inglés también en el
     // mapa ES — la «Premiación y clausura» de Villa del Cine se anunciaba
     // «AWARDS SCREENINGS» en la vista en español.
-    'clausura':     {accent:'#BA7517', headerLabel:'CLAUSURA'},
+    'clausura':     {headerLabel:'CLAUSURA'},
     // Las palabras del 9° Festival Audiovisual de Girardota (27 sep 2026), tal
     // cual las rotula su lámina. El lanzamiento es academia (ámbar); la danza,
     // la rumba y la clase de salsa son del parque (el verde del convite); el
     // acto de premiación va con apertura/clausura.
-    'lanzamiento de libro':{accent:'#F59E0B', headerLabel:'LANZAMIENTO DE LIBRO'},
-    'show de danza':{accent:'#22C55E', headerLabel:'SHOW DE DANZA'},
-    'acto':         {accent:'#BA7517', headerLabel:'ACTO'},
-    'fiesta':       {accent:'#22C55E', headerLabel:'FIESTA'},
-    'social al parque':{accent:'#22C55E', headerLabel:'SOCIAL AL PARQUE'},
+    'lanzamiento de libro':{headerLabel:'LANZAMIENTO DE LIBRO'},
+    'show de danza':{headerLabel:'SHOW DE DANZA'},
+    'acto':         {headerLabel:'ACTO'},
+    'fiesta':       {headerLabel:'FIESTA'},
+    'social al parque':{headerLabel:'SOCIAL AL PARQUE'},
     // Guatapé Film Fest 2026 (18 oct): las palabras de su lámina. Concierto y
     // títeres son del parque (verde); la premiación va con apertura/clausura;
     // la entrega de la maleta audiovisual a la biblioteca, también.
-    'concierto':    {accent:'#22C55E', headerLabel:'CONCIERTO'},
-    'obra de títeres':{accent:'#22C55E', headerLabel:'OBRA DE TÍTERES'},
-    'premiación':   {accent:'#BA7517', headerLabel:'PREMIACIÓN'},
-    'entrega':      {accent:'#BA7517', headerLabel:'ENTREGA'},
+    'concierto':    {headerLabel:'CONCIERTO'},
+    'obra de títeres':{headerLabel:'OBRA DE TÍTERES'},
+    'premiación':   {headerLabel:'PREMIACIÓN'},
+    'entrega':      {headerLabel:'ENTREGA'},
   };
   const _kindMapEN={
-    'conversatorio':{accent:'#F59E0B', headerLabel:'TALK'},
-    'torneo':       {accent:'#22C55E', headerLabel:'TOURNAMENT'},
-    'visita guiada':{accent:'#22C55E', headerLabel:'GUIDED TOUR'},
-    'evento':       {accent:'#22C55E', headerLabel:'EVENT'},
-    'ponencia':     {accent:'#F59E0B', headerLabel:'TALK'},
-    'charla':       {accent:'#F59E0B', headerLabel:'TALK'},
-    'taller':       {accent:'#F59E0B', headerLabel:'WORKSHOP'},
-    'seminario':    {accent:'#F59E0B', headerLabel:'SEMINAR'},
-    'foro':         {accent:'#F59E0B', headerLabel:'FORUM'},
-    'debate':       {accent:'#F59E0B', headerLabel:'DEBATE'},
-    'dialogo':      {accent:'#F59E0B', headerLabel:'DIALOGUE'},
-    'vernissage':   {accent:'#378ADD', headerLabel:'VERNISSAGE'},
-    'masterclass':  {accent:'#7F77DD', headerLabel:'MASTERCLASS'},
-    'encuentro':    {accent:'#378ADD', headerLabel:'MEETING'},
-    'cineconcierto':{accent:'#D85A30', headerLabel:'FILM CONCERT'},
-    'live cinema':  {accent:'#D85A30', headerLabel:'LIVE CINEMA'},
-        'apertura':     {accent:'#BA7517', headerLabel:'OPENING'},
-    'convite':      {accent:'#F59E0B', headerLabel:'CONVITE'},
-    'experiencia':  {accent:'#378ADD', headerLabel:'EXPERIENCE'},
-    'awards':       {accent:'#BA7517', headerLabel:'AWARDS SCREENINGS'},
-    'clausura':     {accent:'#BA7517', headerLabel:'CLOSING'},
-    'lanzamiento de libro':{accent:'#F59E0B', headerLabel:'BOOK LAUNCH'},
-    'show de danza':{accent:'#22C55E', headerLabel:'DANCE SHOW'},
-    'acto':         {accent:'#BA7517', headerLabel:'CEREMONY'},
-    'fiesta':       {accent:'#22C55E', headerLabel:'PARTY'},
-    'social al parque':{accent:'#22C55E', headerLabel:'SOCIAL IN THE PARK'},
-    'concierto':    {accent:'#22C55E', headerLabel:'CONCERT'},
-    'obra de títeres':{accent:'#22C55E', headerLabel:'PUPPET SHOW'},
-    'premiación':   {accent:'#BA7517', headerLabel:'AWARDS CEREMONY'},
-    'entrega':      {accent:'#BA7517', headerLabel:'HANDOVER'},
+    'conversatorio':{headerLabel:'TALK'},
+    'torneo':       {headerLabel:'TOURNAMENT'},
+    'visita guiada':{headerLabel:'GUIDED TOUR'},
+    'evento':       {headerLabel:'EVENT'},
+    'ponencia':     {headerLabel:'TALK'},
+    'charla':       {headerLabel:'TALK'},
+    'taller':       {headerLabel:'WORKSHOP'},
+    'seminario':    {headerLabel:'SEMINAR'},
+    'foro':         {headerLabel:'FORUM'},
+    'debate':       {headerLabel:'DEBATE'},
+    'dialogo':      {headerLabel:'DIALOGUE'},
+    'vernissage':   {headerLabel:'VERNISSAGE'},
+    'masterclass':  {headerLabel:'MASTERCLASS'},
+    'encuentro':    {headerLabel:'MEETING'},
+    'cineconcierto':{headerLabel:'FILM CONCERT'},
+    'live cinema':  {headerLabel:'LIVE CINEMA'},
+        'apertura':     {headerLabel:'OPENING'},
+    'convite':      {headerLabel:'CONVITE'},
+    'experiencia':  {headerLabel:'EXPERIENCE'},
+    'awards':       {headerLabel:'AWARDS SCREENINGS'},
+    'clausura':     {headerLabel:'CLOSING'},
+    'lanzamiento de libro':{headerLabel:'BOOK LAUNCH'},
+    'show de danza':{headerLabel:'DANCE SHOW'},
+    'acto':         {headerLabel:'CEREMONY'},
+    'fiesta':       {headerLabel:'PARTY'},
+    'social al parque':{headerLabel:'SOCIAL IN THE PARK'},
+    'concierto':    {headerLabel:'CONCERT'},
+    'obra de títeres':{headerLabel:'PUPPET SHOW'},
+    'premiación':   {headerLabel:'AWARDS CEREMONY'},
+    'entrega':      {headerLabel:'HANDOVER'},
   };
   const _kindMap=_lang==='es'?_kindMapES:_kindMapEN; // PT reutiliza EN (términos internacionales)
   // opts.untitled (regla anti-repetición del sheet): cuerpo vacío — el título ya
-  // está en la cabecera del sheet. La banda de kind/sección se conserva.
-  const _bodyTitle=(opts&&opts.untitled)?'':title;
-  const kind=_kindMap[eventKind];
-  if(kind) return _posterForma({forma:'escarapela', accent:_sala(kind.accent), ..._tipoDelTitulo(_bodyTitle,kind.headerLabel), dato:duration});
+  // está en la cabecera del sheet o al lado, en una lista. La banda de kind/sección se conserva.
+  const _cuerpo=l=>{const x=_tipoDelTitulo(title,l);return opts&&opts.untitled?{label:x.label,title:'',dato:''}:{...x,dato:duration};};
+  const _acento=FAMILIA[familiaActividad(eventKind,title,section)], kind=_kindMap[eventKind];
+  if(kind) return _posterForma({forma:'escarapela', accent:_acento, ..._cuerpo(kind.headerLabel)});
   // Fallback — usa la sección del film si existe, sino eventPosterLabel del config
   const _secFallback=section?_secLabel(section):'';
   const lbl=_secFallback?[_secFallback]:((festCfg.eventPosterLabel)||[t('poster_evento'),'']);
   const headerLabel=lbl.filter(Boolean).join(' ');
-  const _sectionAccent=section?_sectionColor(section):'#6B9BD1';
-  return _posterForma({forma:'escarapela', accent:_sectionAccent||_sala('#6B9BD1'), ..._tipoDelTitulo(_bodyTitle,headerLabel), dato:duration});
+  return _posterForma({forma:'escarapela', accent:_acento, ..._cuerpo(headerLabel)});
 }
 
 export const ICONS={
@@ -1065,6 +1127,7 @@ export const ICONS={
   heartFill:`<svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"/></svg>`,
   x:        `<svg aria-hidden="true" focusable="false" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>`,
   check:    `<svg aria-hidden="true" focusable="false" class="block-shrink" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>`,
+  sliders:  `<svg aria-hidden="true" focusable="false" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>`,
   undo:     `<svg aria-hidden="true" focusable="false" class="block-shrink" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"/></svg>`,
   switch:   `<svg aria-hidden="true" focusable="false" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/></svg>`,
   plus:     `<svg aria-hidden="true" focusable="false" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>`,
@@ -1084,6 +1147,7 @@ export const ICONS={
   play:     `<svg aria-hidden="true" focusable="false" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="5 3 19 12 5 21 5 3"/></svg>`,
   calendar: `<svg aria-hidden="true" focusable="false" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg>`,
   calendarPlus: `<svg aria-hidden="true" focusable="false" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path stroke-linecap="round" stroke-linejoin="round" d="M8 2v4M16 2v4M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8M3 10h18M16 19h6M19 16v6"/></svg>`,
+  cloudOff: `<svg aria-hidden="true" focusable="false" style="flex:none" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m2 2 20 20M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07"/></svg>`,
   alert:    `<svg aria-hidden="true" focusable="false" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>`,
   chevronR: `<svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>`,
   arrowL:   `<svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>`,
@@ -1150,25 +1214,25 @@ export function renderAvFilaHTML(){
   </div>`;
 }
 
-export function renderAvBlocksHTML(state){
+// dayLabel llega de helpers (capa de arriba): da el día en el idioma de la app.
+export function renderAvBlocksHTML(state, dayLabel){
   const {availability} = state.snapshot();
   const items=[];
   DAY_KEYS.forEach(day=>{
-    const lbl=(DAY_ABBR&&DAY_ABBR[day])||day.slice(0,3).toUpperCase();
-    const num=(DAY_NUM&&DAY_NUM[day])||'';
+    const lbl=dayLabel(day);
     const fullBlocked=isFullDayBlocked(day);
     const visible=availability[day]?.blocks.filter(b=>!(toMin(b.from)<=0&&toMin(b.to)>=toMin('23:59')))||[];
     if(fullBlocked){
       items.push(`<div class="av-block-item is-full">
-        <span class="av-block-day">${lbl} ${num}</span>
+        <span class="av-block-day">${lbl}</span>
         <span class="av-block-time">${t('av_todo_el_dia')}</span>
         <button class="av-block-rm" data-action="toggleFullDay" data-day="${day}" title="${t('misc_quitar')}">${ICONS.x}</button>
       </div>`);
     } else {
       visible.forEach(b=>{
         items.push(`<div class="av-block-item">
-          <span class="av-block-day">${lbl} ${num}</span>
-          <span class="av-block-time">${b.from} – ${b.to}</span>
+          <span class="av-block-day">${lbl}</span>
+          <span class="av-block-time">${b.from} – ${b.to==='23:59'?t('av_fin_dia'):b.to}</span>
           <button class="av-block-rm" data-action="removeBlock" data-day="${day}" data-from="${b.from}" data-to="${b.to}" title="${t('misc_quitar')}">${ICONS.x}</button>
         </div>`);
       });
@@ -1278,12 +1342,20 @@ export function postponedBannerHTML(cfg,{id=''}={}){
 // terminado —medido: `/termin/i` sobre el texto de la página daba false— y es
 // donde aterriza quien entra. El aviso solo vivía en Mi Plan.
 // Sin botón de cerrar, igual que la de aplazado: es un estado, no una novedad.
+// datosFila — «sede · sala · 83 min» sin puntos colgados al partirse (CSS .datos).
+// Un dato más largo que `max` no cabe en una línea: corre como texto y lo que sigue
+// se le pega si cabe; si no, baja entero y sin punto.
+export const datosFila=(xs,max=40)=>{
+  const d=xs.filter(Boolean);
+  const largo=d.some(x=>String(x).replace(/<[^>]+>/g,'').length>max)?' datos-txt':'';
+  return `<div class="datos${largo}">${d.map((x,i)=>`<span>${i?'<i class="datos-p"> · </i>':''}${x}</span>`).join('')}</div>`;
+};
+export const sedeFila=xs=>`<div class="sede-fila">${ICONS.pin}<div>${datosFila(xs)}</div></div>`;
+
 export function endedBannerHTML(cfg,{id=''}={}){
   if(!cfg) return '';
   return`<div class="fest-postponed-banner"${id?` id="${id}"`:''}>
-    <div class="notice-banner-dot"></div>
     <div class="notice-banner-body">
-      <div class="notice-banner-label">${t('fest_ended_label')}</div>
       <div class="notice-banner-text">${cfg.name||t('misc_festival_default')} ${t('plan_fest_terminado')}</div>
     </div>
   </div>`;

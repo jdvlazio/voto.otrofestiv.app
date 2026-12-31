@@ -5,19 +5,20 @@
 // _POSTERS_N) + setters; main.js (loadFestival) los re-popula vía setters.
 // _lang se lee vía STATE BRIDGE (globalThis) igual que el resto de la capa view.
 
-import { FESTIVAL_BUFFER, FESTIVAL_QA_MIN, FESTIVAL_CONFIG, TMDB_IMG } from '../config.js?v=90e3d8cf25f1';
+import { FESTIVAL_BUFFER, FESTIVAL_QA_MIN, FESTIVAL_CONFIG, TMDB_IMG } from '../config.js?v=eaf33e94d7df';
 import {
-  DAY_ABBR, DAY_NUM, ICONS, _buildPosterMini, _lineasTitulo, _posterForma, _datoCompuesto, _fitLines, _secLabel, _seccionPartes, _sectionColor,
+  DAY_ABBR, DAY_NUM, ICONS, datosFila, tituloCortes, _buildPosterMini, _lineasTitulo, _posterForma, _datoCompuesto, _fitLines, _secLabel, _seccionPartes, _sectionColor,
   makeProgramPoster, makeEventPoster, makeSorpresaPoster, makeMesaDeLuzSVG, escXML, _langDates, parseProgramTitle,
-} from './components.js?v=90e3d8cf25f1';
+} from './components.js?v=eaf33e94d7df';
+export { tituloCortes, tituloHTML, tituloPartes, tituloFrase, obrasDeMas } from './components.js?v=eaf33e94d7df';
 // _langDates se REEXPORTA: el dueño vive en components.js (helpers importa
 // components — el ciclo decide dónde vive; ver el comentario del dueño).
 export { _langDates };
-import { toMin, minToStr, durEstimada, simNow, simTodayStr, _festDate, _festNowMin } from '../domain/time.js?v=90e3d8cf25f1';
-import { blockDuration, effectiveDuration, screeningBlockEndMin, screeningQaOnly , abiertaFase, _djb2, premiereBadgeKey, screeningPassed} from '../domain/film.js?v=90e3d8cf25f1';
-import { _resolveVenue, travelMins } from '../domain/festival.js?v=90e3d8cf25f1';
-import { paisesEn } from '../domain/banderas.js?v=90e3d8cf25f1'; import { state } from '../state/state.js?v=90e3d8cf25f1';
-import { t } from '../i18n/i18n.js?v=90e3d8cf25f1';
+import { toMin, minToStr, durEstimada, simNow, simTodayStr, _festDate, _festNowMin } from '../domain/time.js?v=eaf33e94d7df';
+import { blockDuration, effectiveDuration, screeningBlockEndMin, screeningQaOnly , abiertaFase, _djb2, premiereBadgeKey, screeningPassed} from '../domain/film.js?v=eaf33e94d7df';
+import { _resolveVenue, travelMins } from '../domain/festival.js?v=eaf33e94d7df'; import { screensConflictReason } from '../domain/schedule.js?v=eaf33e94d7df';
+import { paisesEn } from '../domain/banderas.js?v=eaf33e94d7df'; import { state } from '../state/state.js?v=eaf33e94d7df';
+import { t } from '../i18n/i18n.js?v=eaf33e94d7df';
 
 // ── Lets module-owned (D-7-3) — re-populados por loadFestival vía setters ──────
 let DAY_SHORT={Martes:'MAR 14',    Miércoles:'MIÉ 15',    Jueves:'JUE 16',
@@ -105,7 +106,7 @@ export function getFilmPoster(f){
 export function getFilmPosterMini(f){
   const src=getFilmPoster(f);
   if(!src||!String(src).startsWith('data:image/svg')) return src;   // póster real
-  if(f&&f.type==='event') return src;                                // evento: ámbar propio
+  if(f&&f.type==='event') return getFilmPosterUntitled(f);           // evento: su banda, sin repetir el título
   if(f&&f.title&&f.title.toLowerCase().includes('sorpresa')) return src; // la «?» es marca
   return _buildPosterMini({
     accent:_sectionColor(f&&f.section||''),
@@ -282,7 +283,9 @@ export function slotPosterParts(members, blockDur, semilla){
   // obra dice «función múltiple» mejor que el generativo (Juan, 31 oct 2026).
   if(!Array.isArray(members)||members.length<2) return null;
   const modules=members.map(f=>{
-    const src=getPosterSrc(f.title,true)||f.poster||null;
+    // Por el dueño de la URL: el dato guarda a veces solo la ruta de TMDB («/abc.jpg») y
+    // cruda daba imagen rota (los 12 programas de Olhar, 29 dic 2026).
+    const src=getPosterSrc(f.title,true)||getCortoItemPoster(f);
     if(src&&!_isEditorialPoster(f)) return {kind:'afiche', src, title:f.title};
     if(src) return {kind:'foto', src, title:f.title};
     return {kind:'nada', src:null, title:f.title};
@@ -380,9 +383,11 @@ export function hayEvento(entradas, films){
   });
 }
 
-export function _posterThumb(f, cssClass, loading){
-  const p = f ? getFilmPoster(f) : null;
-  const _load = loading || 'lazy';
+// El título va al lado en toda lista: el generativo no lo repite. conTitulo=true donde el afiche va solo (Diario).
+export function _posterThumb(f, cssClass, loading, conTitulo){
+  const p = f ? (conTitulo?getFilmPoster:getFilmPosterUntitled)(f) : null;
+  const _load = loading || 'lazy', _mesa=programParts(f);
+  if(_mesa) return `<div class="${cssClass} mesa-thumb">${_mesa.svg}</div>`;
 
   if(!p){
     return `<div class="${cssClass}"></div>`;
@@ -396,6 +401,16 @@ export function _posterThumb(f, cssClass, loading){
 
   const _posStyle = _posterStyle(f);
   return `<img class="${cssClass}" src="${p}" loading="${_load}"${_posStyle} data-err="quitar" alt="">`;
+}
+
+// _afiche — el <img> de las tarjetas chicas (buscador, choque, tope de prioridades);
+// un programa trae su mesa. ponAfiche lo pone en el lugar de un elemento con id.
+export const _afiche=(f,cls,src=f?getFilmPosterUntitled(f):'')=>{
+  return programParts(f)?_posterThumb(f,cls):src?`<img class="${cls}" src="${src}" data-err="quitar" alt="" loading="lazy">`:`<div class="${cls}"></div>`; };
+export function ponAfiche(id,f,src){
+  const e=document.getElementById(id); if(!e) return;
+  const cls=e.classList[0]; e.insertAdjacentHTML('afterend',_afiche(f,cls,src).replace('"quitar"','"ocultar"')); // conserva el lugar y el id
+  const n=e.nextElementSibling; e.remove(); n.id=id;
 }
 
 // ── Modelo único de póster (unión discriminada) ───────────────────────────────
@@ -491,6 +506,7 @@ export function isNowShowing(f){
   // en el dato, a propósito); el estado declarado gana.
   const _cfg=FESTIVAL_CONFIG[state.snapshot()._activeFestId];
   if(_cfg&&_cfg.status&&_cfg.status.kind==='postponed') return false;
+  if(f._cancelled) return false;   // cancelada: su hora llega, la función no
   const dateStr=FESTIVAL_DATES[f.day];if(!dateStr) return false;
   const now=simNow();
   const start=_festDate(dateStr,f.time);
@@ -936,6 +952,7 @@ export function travelWarn(s1,s2){
   // effectiveDuration (incluye Q&A +30) — MISMO fin de función que screensConflict.
   const gap=toMin(s2.time)-(toMin(s1.time)+effectiveDuration(s1));
   if(gap<travel+10){
+    const r=screensConflictReason(s1,s2); if(r&&r.kind==='ciudad') return`${ICONS.alert}<span>${t('conflict_ciudad_plan',{cityPlan:r.cityFrom,time:minToStr(screeningBlockEndMin(s1)),cityFn:r.city})}</span>`;
     const _modo=FESTIVAL_TRANSPORT==='walking'?t('warn_a_pie'):FESTIVAL_TRANSPORT==='transit'?null:t('warn_en_carro');
     return`${ICONS.alert} ~${travel} min${_modo?' '+_modo:''} ${t('warn_entre_sedes')}`;
   }
@@ -961,6 +978,8 @@ export function conflictAccount(a,b,r){
   const [f1,f2]=r.bFirst?[b,a]:[a,b];
   const t1=parseProgramTitle(f1._title||f1.title||'').displayTitle;
   const t2=parseProgramTitle(f2._title||f2.title||'').displayTitle;
+  // `a` es la obra de la fila: si termina primero, la frase dice A DÓNDE no se llega («Después de Hermanas», en la fila de Hermanas, no decía nada).
+  const _a=r.bFirst?'':'_a';
   // fin de película: dato… salvo cuando la duración no está publicada, y entonces
   // sale de rellenar el hueco con DEFAULT_DURATION_MIN. La doctrina de acá abajo
   // dice que la `~` marca lo estimado: si el fin lo es, se marca igual que el
@@ -973,7 +992,7 @@ export function conflictAccount(a,b,r){
   const _b=x=>`<b>${x}</b>`;
   if(r.kind==='ajustado'){
     // misma sede: el Q&A no compromete (doctrina 30 jul) — cuenta con el buffer
-    return t('cuenta_salas',{t1:`<i>${t1}</i>`,end:_b(_end(end)),buffer:FESTIVAL_BUFFER,
+    return t('cuenta_salas'+_a,{t1:`<i>${t1}</i>`,end:_b(_end(end)),buffer:FESTIVAL_BUFFER,
       arr:_b(minToStr(end+FESTIVAL_BUFFER)),t2:`<i>${t2}</i>`,start:_b(minToStr(start))});
   }
   // viaje: con traslado el Q&A sí cuenta (durationForTravel) — se muestra aparte.
@@ -987,8 +1006,8 @@ export function conflictAccount(a,b,r){
   // política nuestra, no una estimación.
   const qaEnd=end+(f1.has_qa?FESTIVAL_QA_MIN:0);
   const total=qaEnd+r.travel+FESTIVAL_BUFFER;
-  const base=t(f1.has_qa?'cuenta_viaje_qa':'cuenta_viaje',
-    {t1:`<i>${t1}</i>`,end:_b(_end(end)),qa:FESTIVAL_QA_MIN,
+  const base=t((f1.has_qa?'cuenta_viaje_qa':'cuenta_viaje')+_a,
+    {t1:`<i>${t1}</i>`,t2:`<i>${t2}</i>`,end:_b(_end(end)),qa:FESTIVAL_QA_MIN,
      // travel en minutos PELADOS: la cadena declara la unidad una sola vez, al
      // final («margen 15 min»). Con _minFmt salía «viaje ~10 min + margen 15 min».
      travel:r.travel,buffer:FESTIVAL_BUFFER,
@@ -1034,6 +1053,8 @@ export const dayLabel  = key => (_lang==='en' ? DAY_SHORT_EN : DAY_SHORT)[key] |
 // dayLabelLong — formato largo "Viernes 5" / "Friday 5" / "Sexta 5". Mismo
 // patrón que Planear (buildResultHTML). Pensado para el landmark del día en
 // Mi Plan, unificando la lectura entre tabs.
+// Dentro de una frase el día va en minúscula («el viernes 16»); en inglés, no.
+export const dayEnFrase = key => _lang==='en'?dayLabelLong(key):dayLabelLong(key).toLowerCase();
 export const dayLabelLong = key => {
   const dow = ['day_dom','day_lun','day_mar','day_mie','day_jue','day_vie','day_sab'];
   const iso = FESTIVAL_DATES[key] || key;
@@ -1048,26 +1069,25 @@ export const _lblLocalized = lbl => {
   return key ? t(key) : lbl;
 };
 
-export const durFmt    = d   => d ? (String(d).includes('min') ? String(d) : String(d)+' min') : '';
+export const durFmt    = d   => d ? (String(d).includes('min') ? String(d) : String(d)+' min').replace(/ /g,'\u00a0') : ''; // «109 min» no se parte
 // abiertaLabel — lo que se DICE de una actividad abierta donde las demás dicen su
 // duración: por fase (abiertaFase, dominio) y con verbo, sin adjetivo — «Abierta»
 // concordaba con la maratón y fallaba con el recorrido y el taller (UX Writer,
-// 7 sep 2026). Antes de abrir: «Abre a las 8:00». Abierta: «Hasta 18:00» (la
+// 7 sep 2026). Antes de abrir: «Abre a las 08:00». Abierta: «Hasta las 18:00» (la
 // misma voz que `plan_hasta` en Mi Plan). Después: «Ya pasó», la clave que ya
-// existe. La hora en prosa va sin cero a la izquierda; en columnas sigue «08:00».
-export function abiertaLabel(f){
+// existe. La hora, siempre «08:00», igual que en todas las funciones (28 dic 2026).
+// conHora: la hora de apertura ya está escrita al lado (franja «14:00»): se dice el cierre.
+export function abiertaLabel(f,conHora){
   const fase=abiertaFase(f,simNow());
   if(!fase) return '';
-  const _h=x=>String(x||'').replace(/^0/,'');
-  if(fase==='antes') return t('abre_a_las',{h:_h(f.time)});
-  if(fase==='abierta') return t('abierta_hasta',{h:_h(minToStr(screeningBlockEndMin(f)))});
+  if(fase==='antes'&&!conHora) return t('abre_a_las',{h:f.time});
+  if(fase!=='despues') return t('abierta_hasta',{h:minToStr(screeningBlockEndMin(f))});
   return t('ya_paso');
 }
-// abiertaRango — «8:00 a 18:00», la ventana entera para la fila de horario de la ficha.
+// abiertaRango — «08:00 a 18:00», la ventana entera para la fila de horario de la ficha.
 export function abiertaRango(f){
   if(!f||!f.info||!f.time) return '';
-  const _h=x=>String(x||'').replace(/^0/,'');
-  return t('abierta_rango',{a:_h(f.time),b:_h(minToStr(screeningBlockEndMin(f)))});
+  return t('abierta_rango',{a:f.time,b:minToStr(screeningBlockEndMin(f))});
 }
 
 // ventanaDias — «22 oct – 13 nov»: los días de una actividad abierta de varios días
@@ -1099,7 +1119,7 @@ export function _mkCortoItemHtml(item, n, {cls='mplan-prog-item', section='', ra
   const thumb=_pp.src;
   const thumbHtml=_pp.ed
     ? `<div class="c-film-thumb poster-ed" style="--ed-accent:${_pp.accent}">${_pp.inner}</div>`
-    : `<img src="${thumb}" class="c-film-thumb" loading="lazy" data-err="quitar" alt="">`;
+    : `<img src="${thumb}" class="c-film-thumb" loading="lazy" fetchpriority="high" data-err="quitar" alt="">`;
   // data-* attrs — nunca interpolar strings con contenido variable en onclick
   const _dt=encodeURIComponent(item.title||'');
   const _dc=encodeURIComponent(item.country||'');
@@ -1114,9 +1134,9 @@ export function _mkCortoItemHtml(item, n, {cls='mplan-prog-item', section='', ra
     <div style="flex:1;min-width:0">
       <div class="row-baseline">
         <span class="mplan-prog-num">${n+1}</span>
-        <span class="mplan-prog-title">${item.title}</span>
+        <span class="mplan-prog-title">${tituloCortes(item.title)}</span>
       </div>
-      <div class="indent-nested mplan-prog-dur">${item.country?paisesEn(item.country,_lang)+' · ':''}${durFmt(item.duration)}</div>
+      <div class="indent-nested mplan-prog-dur">${datosFila([item.country&&paisesEn(item.country,_lang),durFmt(item.duration)])}</div>
     </div>
     ${ratingEl}
   </div>`;
@@ -1129,13 +1149,11 @@ export function starsText(r){
   return '★'.repeat(full)+(half?'½':'');
 }
 
-export function _dayChips(screenings){
-  const seen=new Set();
-  return screenings
-    .map(s=>s.day)
-    .filter(d=>{if(seen.has(d))return false;seen.add(d);return true;})
-    .map(d=>`<span class="pelicula-day" data-day="${d}">${dayLabel(d)}</span>`)
-    .join('<span style="color:var(--gray2)"> · </span>');
+export function _dayChips(screenings,extra=[]){
+  // En orden de calendario: el catálogo no siempre viene ordenado (TIFF, 27 dic 2026).
+  // `extra`: las horas, cuando todo queda en un solo día. Sin punto colgado al partirse.
+  return datosFila([...[...new Set(screenings.map(s=>s.day))].sort((a,b)=>DAY_KEYS.indexOf(a)-DAY_KEYS.indexOf(b))
+    .map(d=>`<span class="pelicula-day" data-day="${d}">${dayLabel(d)}</span>`),...extra]);
 }
 
 // ticketBadgeTarget() — QUÉ marca el badge de precio en este festival (dueño único).
@@ -1279,7 +1297,7 @@ export function _plistPosterHtml(f, src){
   return src?'<div class="plist-poster"><img src="'+src+'" loading="lazy" data-err="quitar" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:var(--r-sm)"></div>':'<div class="plist-poster"></div>';
 }
 
-// ── Step 6f addendum: shared leaves (emptyState/emptyStateHero/DAYS) ───────────
+// ── Step 6f addendum: shared leaves (emptyState/DAYS) ───────────
 // Compartidas por agenda/programa/cartelera. Templates puros (params only).
 export const emptyState = (icon, title, sub='') =>
   `<div class="empty-state">
@@ -1288,15 +1306,7 @@ export const emptyState = (icon, title, sub='') =>
     ${sub ? `<div class="empty-state-sub">${sub}</div>` : ''}
   </div>`;
 
-// Hero: para pantallas completas vacías — Mi Plan, Intereses, Planear
-// REGLA: CTA primario → .empty-state-cta (ámbar sólido, texto negro). Secundario → pasar ctaSecondary=true
-export const emptyStateHero = (icon, title, sub='', ctaLabel='', ctaTab='', ctaSecondary=false) =>
-  `<div class="empty-state-hero">
-    <div class="empty-state-icon">${icon}</div>
-    <div class="empty-state-title">${title}</div>
-    ${sub ? `<div class="empty-state-sub">${sub}</div>` : ''}
-    ${ctaLabel ? `<button class="${ctaSecondary?'empty-state-cta-sec':'empty-state-cta'}" data-action="navTo" data-tab="${ctaTab}">${ctaLabel}</button>` : ''}
-  </div>`;
+// Pantallas completas vacías (emptyStateHero) → vacios.js
 
 // DAYS — array de días del festival activo. Mutado IN-PLACE por loadFestival
 // (main.js): DAYS.length=0; cfg.days.forEach(d=>DAYS.push(d)). El binding

@@ -10,8 +10,8 @@
 // WORKER: las sched pure fns tienen COPIAS en el template del calc worker; el
 //   worker las consume vía fn.toString() (calc.js, sin eval desde el 26 oct). [worker-overlap] valida.
 
-import { FESTIVAL_QA_MIN } from "../config.js?v=90e3d8cf25f1";
-import { parseDur, _festDate, simNow, festivalEnded, toMin } from "./time.js?v=90e3d8cf25f1";
+import { FESTIVAL_QA_MIN } from "../config.js?v=eaf33e94d7df";
+import { parseDur, _festDate, simNow, festivalEnded, toMin, hora24 } from "./time.js?v=eaf33e94d7df";
 
 // p8 Step 8d-1: normTitle — normaliza comillas tipográficas en títulos (punto
 // único). Puro. Reubicado desde main.js; main.js lo re-importa + re-expone global
@@ -261,12 +261,23 @@ export function screeningEndDate(s,dates=FESTIVAL_DATES,tz=TZ_OFFSET){
   end.setMinutes(end.getMinutes()+effectiveDuration(s));
   return end;
 }
+// yaFue — la obra tuvo función y ya no le queda ninguna por terminar: se marca, no se planea.
+export function yaFue(title,funciones=FILMS.filter(f=>f.title===title)){
+  const fs=funciones.filter(f=>!f._cancelled&&f.time);
+  return fs.length>0&&(festivalEnded()||fs.every(f=>{ const fin=screeningEndDate(f); return !!fin&&fin<=simNow(); }));
+}
 // isShortFilm — «es un corto» como predicado de DOMINIO (≤40 min con duración
 // conocida). Nació del toast del programa (15 ago 2026): la vista decidía
 // cortos/obras parseando duraciones a mano, que es cómo divergen los criterios.
 export function isShortFilm(f){ const d=parseDur(f&&f.duration); return d>0&&d<=40; }
 export function screeningEnded(s,nowMin){ return screeningEndMin(s)<=nowMin; }
 export function screeningNow(s,nowMin){ return toMin(s.time)<=nowMin&&!screeningEnded(s,nowMin); }
+// nowMinDe — «ahora» en minutos desde las 00:00 del día de ESTA función: a las 00:30
+// del jueves son 1470 para una del miércoles, que así sigue en curso pasada la medianoche.
+export function nowMinDe(s){
+  const d=FESTIVAL_DATES[s.day];
+  return d?Math.floor((simNow()-_festDate(d,'00:00'))/60000):-1;
+}
 // abiertaFase — la FASE de una actividad ABIERTA (info:true, drop-in con ventana)
 // respecto a un instante: 'antes' | 'abierta' | 'despues'; '' si no es abierta.
 // Es el dueño único de esa lectura porque tres superficies la necesitan con la
@@ -282,6 +293,13 @@ export function abiertaFase(f,now){
   if(now<start) return 'antes';
   const end=new Date(start.getTime()+blockDuration(f)*60000);
   return now<=end?'abierta':'despues';
+}
+// abiertaVigente — de los días de una misma actividad abierta, el que cuenta AHORA:
+// el abierto; si no, el próximo; si ya no queda ninguno, el último. Hablar por el
+// primero decía «Ya pasó» de una que estaba abierta hasta las 18:00 (27 dic 2026).
+export function abiertaVigente(fs,now){
+  const l=(fs||[]).filter(f=>f&&f.info&&!f._cancelled), de=x=>l.find(f=>abiertaFase(f,now)===x);
+  return de('abierta')||de('antes')||l[l.length-1]||(fs||[])[0];
 }
 // screeningQaOnly — la ventana en la que la PELÍCULA ya terminó pero la función
 // sigue: los ~30 min estimados del Q&A. Dueño único de la distinción, porque la
@@ -348,6 +366,11 @@ export function obrasDe(f){
   return (f.is_cortos&&lista)?lista:[f];
 }
 
+// caida — DUEÑA ÚNICA de «esta entrada del Plan ya no va»: la función se canceló, o
+// el festival retiró la obra entera del catálogo (sello `_retirada`, lo pone
+// sincronizarPlan). No suena, no se comparte, no es la próxima, no cuenta como vista.
+export function caida(s){ return !!s&&!!(s._cancelled||s._retirada); }
+
 export function effectiveWatched(){
   return vistasDe({watched, notWatched, savedAgenda});
 }
@@ -358,11 +381,24 @@ export function vistasDe(st,dates=FESTIVAL_DATES,tz=TZ_OFFSET){
   if(st.savedAgenda&&st.savedAgenda.schedule){
     const now=simNow();
     st.savedAgenda.schedule.forEach(s=>{
+      if(caida(s)) return;   // nadie vio una función que no se hizo
       const end=screeningEndDate(s,dates,tz);
       if(end&&end<now&&s._title) out.add(s._title);
     });
   }
   st.notWatched.forEach(t=>out.delete(t));
+  return out;
+}
+
+// yaVistas — la misma regla, para decidir qué queda POR VER (Planear, Intereses,
+// Sugerencias): un taller con sesiones pendientes en tu Plan todavía no se cerró.
+export function yaVistas(){
+  const out=effectiveWatched(), now=simNow();
+  ((savedAgenda&&savedAgenda.schedule)||[]).forEach(s=>{
+    if(watched.has(s._title)||caida(s)) return;
+    const end=screeningEndDate(s);
+    if(end&&end>=now) out.delete(s._title);
+  });
   return out;
 }
 
@@ -417,7 +453,7 @@ export function explodeScreenings(films){
       delete base.id; delete base.ids_anteriores;
       f.screenings.forEach((s,i)=>{
         exploded.push(Object.assign({},base,{
-          day:s.day||s.date,date:s.date||s.day,time:s.time,venue:s.venue||'',
+          day:s.day||s.date,date:s.date||s.day,time:hora24(s.time),venue:s.venue||'',
           day_order:s.day_order!==undefined?s.day_order:i,
           sala:s.sala||'',
           // el código estable es de la FUNCIÓN, no de la obra (docs/FUNCION.md §11)
@@ -438,7 +474,7 @@ export function explodeScreenings(films){
         }));
       });
     } else {
-      exploded.push(f);
+      f.time=hora24(f.time); exploded.push(f);
     }
   });
   return exploded;
