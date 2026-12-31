@@ -6,6 +6,8 @@ on:
   schedule:
     - cron: '17 * * * *'
   workflow_dispatch:
+    inputs:
+      ensayo: { type: boolean, default: false, description: 'Recorrer todo aunque no haya cambios' }
 permissions:
   contents: write
   pages: write
@@ -42,7 +44,7 @@ jobs:
           fi
           (cd "$VOTO" && npm ci --silent)
           node "$VOTO/compilar.mjs" "$API" https://voto.otrofestiv.app "$RUNNER_TEMP/nuevo"
-          if cmp -s "$RUNNER_TEMP/nuevo/version.json" sitio/version.json; then echo "Nada que hacer: el voto ya está igual."
+          if cmp -s "$RUNNER_TEMP/nuevo/version.json" sitio/version.json; && [ "${{ inputs.ensayo }}" != true ]; then echo "Nada que hacer: el voto ya está igual."
           else echo "cambio=si" >> "$GITHUB_OUTPUT"; fi
       - name: Guardianes y pantallas
         if: steps.ver.outputs.cambio == 'si'
@@ -56,7 +58,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           rsync -rc --delete --exclude .git --exclude .github "$RUNNER_TEMP/nuevo/" sitio/
-          cd sitio && git add -A . && git -c user.name=otrofestiv -c user.email=hola@otrofestiv.app commit -qm "El voto sigue a la app ${{ steps.app.outputs.commit }}"
+          cd sitio && git add -A . && git -c user.name=otrofestiv -c user.email=hola@otrofestiv.app commit --allow-empty -qm "El voto sigue a la app ${{ steps.app.outputs.commit }}"
           git push -q origin HEAD:main
           gh api -X POST repos/$GITHUB_REPOSITORY/pages/builds   # un push hecho por la tarea no publica solo
           v=$(cat version.json)
