@@ -1,8 +1,8 @@
 // Las piezas que comparten las vistas de quien coordina. Reciben qué mostrar y qué hacer al tocar; no saben de datos ni de servidor.
-import qrcode from '/qrcode.js?v=abf8629590a1';
-import { el, dibujo, seccion } from './base.js?v=abf8629590a1';
-import { mayus } from '../dominio/palabras.js?v=abf8629590a1';
-import { T } from '../textos/coordinador.js?v=abf8629590a1';
+import qrcode from '/qrcode.js?v=7ea1308ab8ff';
+import { el, dibujo, seccion } from './base.js?v=7ea1308ab8ff';
+import { mayus } from '../dominio/palabras.js?v=7ea1308ab8ff';
+import { T } from '../textos/coordinador.js?v=7ea1308ab8ff';
 
 export const badge = (n, tono = 'neutral') => el('span', { className: `count-badge cb-${tono}` }, n);
 export const sec = (ic, t, ...n) => el('section', {}, seccion(ic, t), ...n);
