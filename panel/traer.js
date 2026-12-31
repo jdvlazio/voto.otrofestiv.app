@@ -1,9 +1,9 @@
 // Pide los datos y los deja en el estado. Quien arranca decide qué se dibuja.
-import { pedir } from '../datos/red.js?v=7ea1308ab8ff';
-import { cajaDelPanel, credencial } from '../datos/acceso.js?v=7ea1308ab8ff';
-import { cajon } from '../datos/cajon.js?v=7ea1308ab8ff';
-import { juntar } from '../dominio/jornada.js?v=7ea1308ab8ff';
-import { E } from './estado.js?v=7ea1308ab8ff';
+import { pedir } from '../datos/red.js?v=f702c14e1e74';
+import { cajaDelPanel, credencial } from '../datos/acceso.js?v=f702c14e1e74';
+import { cajon } from '../datos/cajon.js?v=f702c14e1e74';
+import { juntar } from '../dominio/jornada.js?v=f702c14e1e74';
+import { E } from './estado.js?v=f702c14e1e74';
 
 export const llamar = (ruta, datos = {}) => pedir(`coord/${ruta}`, { ...datos, ...credencial('clave') }).catch(e => ({ error: e.servidor ? 'servidor' : 'red' }));
 

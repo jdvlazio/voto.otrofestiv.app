@@ -1,8 +1,8 @@
 // Lo que comparten las páginas del equipo: a qué dirección va cada modo y qué hace la inicial de arriba.
-import { conCuenta } from './vista/base.js?v=7ea1308ab8ff';
-import { abrirHojaDeCuenta } from './vista/cuenta.js?v=7ea1308ab8ff';
-import { cerrarSesion, CON_CUENTA, FESTIVAL, leerCuenta, rolesDeAhora } from './datos/acceso.js?v=7ea1308ab8ff';
-import { C } from './textos/cuenta.js?v=7ea1308ab8ff';
+import { conCuenta } from './vista/base.js?v=f702c14e1e74';
+import { abrirHojaDeCuenta } from './vista/cuenta.js?v=f702c14e1e74';
+import { cerrarSesion, CON_CUENTA, FESTIVAL, leerCuenta, rolesDeAhora } from './datos/acceso.js?v=f702c14e1e74';
+import { C } from './textos/cuenta.js?v=f702c14e1e74';
 
 const PAGINA = { coordinador: 'coordinador.html', voluntario: 'lector.html' };
 export const direccion = ({ rol, festival }) => PAGINA[rol] ? `/equipo/${PAGINA[rol]}?f=${encodeURIComponent(festival)}` : '/';
