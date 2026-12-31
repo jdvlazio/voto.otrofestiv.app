@@ -1,0 +1,64 @@
+# El voto toma solo cada cambio de diseño de la app: estilos, letras, iconos y textos que comparten.
+# Arma las páginas desde lo que otrofestiv.app tiene publicado y las publica si cambiaron y pasan las pruebas.
+# Si cambió el código propio del voto (.github/codigo-aprobado no coincide), no publica: eso lo aprueba una persona.
+name: Seguir a la app
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: seguir-la-app
+env:
+  VOTO: app/.specify/features/voto-publico/prototipo
+  # Las dos son públicas: van dentro de las páginas.
+  VOTO_ROBOTS_SITIO: '0x4AAAAAAGzXW35wFGTbD42p'
+  API: 'https://isyvfjjnlgyewkpufcjs.supabase.co/functions/v1/voto'
+jobs:
+  seguir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: sitio }
+      - name: Qué tiene publicado la app
+        id: app
+        run: |
+          c=$(curl -fsS "https://otrofestiv.app/version.json?x=$(date +%s)" | jq -r .commit)
+          echo "$c" | grep -qE '^[0-9a-f]{40}$'
+          echo "commit=$c" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with: { repository: jdvlazio/Otrofestiv.app, ref: '${{ steps.app.outputs.commit }}', path: app, persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Armar y comparar
+        id: ver
+        run: |
+          codigo=$(cd "$VOTO" && git rev-parse HEAD:./web HEAD:./paginas.mjs HEAD:./compilar.mjs | sha1sum | cut -c1-40)
+          if [ "$codigo" != "$(cat sitio/.github/codigo-aprobado)" ]; then
+            echo "::notice::Cambió el código propio del voto ($codigo): se publica a mano, con aprobación."; exit 0
+          fi
+          (cd "$VOTO" && npm ci --silent)
+          node "$VOTO/compilar.mjs" "$API" https://voto.otrofestiv.app "$RUNNER_TEMP/nuevo"
+          if cmp -s "$RUNNER_TEMP/nuevo/version.json" sitio/version.json; then echo "Nada que hacer: el voto ya está igual."
+          else echo "cambio=si" >> "$GITHUB_OUTPUT"; fi
+      - name: Guardianes y pantallas
+        if: steps.ver.outputs.cambio == 'si'
+        run: |
+          (cd app && npm ci --silent && npx playwright install --with-deps chromium)
+          cd "$VOTO" && node --no-warnings guardianes.mjs
+          node pruebas/todo.mjs '--solo=ficha|pantallas|graves|escenarios.mjs'
+      - name: Publicar
+        if: steps.ver.outputs.cambio == 'si'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rsync -rc --delete --exclude .git --exclude .github "$RUNNER_TEMP/nuevo/" sitio/
+          cd sitio && git add -A . && git -c user.name=otrofestiv -c user.email=hola@otrofestiv.app commit -qm "El voto sigue a la app ${{ steps.app.outputs.commit }}"
+          git push -q origin HEAD:main
+          gh api -X POST repos/$GITHUB_REPOSITORY/pages/builds   # un push hecho por la tarea no publica solo
+          v=$(cat version.json)
+          for i in $(seq 1 40); do [ "$(curl -fsS "https://voto.otrofestiv.app/version.json?x=$i$RANDOM")" = "$v" ] && echo "Publicado: $v" && exit 0; sleep 10; done
+          echo "::error::La versión nueva no apareció en voto.otrofestiv.app"; exit 1
