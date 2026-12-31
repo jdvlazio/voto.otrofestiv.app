@@ -1,9 +1,9 @@
-import { $, el, dibujo, encabezado, icono, vacio, cargando } from './vista/base.js?v=f702c14e1e74';
-import { pedir, alDia } from './datos/red.js?v=f702c14e1e74';
-import { conEmail, enEspera, rescatar } from './email.js?v=f702c14e1e74';
-import { cajon } from './datos/cajon.js?v=f702c14e1e74';
-import { alas, desde, dia } from './dominio/tiempo.js?v=f702c14e1e74';
-import { ambiente, cara, estrella, nota, notaChica, SIN_CONFIRMAR } from './vista/obra.js?v=f702c14e1e74';
+import { $, el, dibujo, encabezado, icono, vacio, cargando } from './vista/base.js?v=96229be7d93e';
+import { pedir, alDia } from './datos/red.js?v=96229be7d93e';
+import { conEmail, enEspera, rescatar } from './email.js?v=96229be7d93e';
+import { cajon } from './datos/cajon.js?v=96229be7d93e';
+import { alas, desde, dia } from './dominio/tiempo.js?v=96229be7d93e';
+import { ambiente, cara, estrella, nota, notaChica, SIN_CONFIRMAR } from './vista/obra.js?v=96229be7d93e';
 // El enlace solo sirve en el teléfono de su dueño: la sesión va con cada pedido.
 const conSesion = datos => ({ ...datos, sesion: cajon.leer('voto.sesion') || undefined });
 const app = $('#app'), boleta = location.hash.slice(1); let elegido = 0, ultima = null, obra = null, confirmando = false; // obra: la que se está votando dentro de un programa

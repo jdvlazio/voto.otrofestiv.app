@@ -1,9 +1,9 @@
-import { editorialFrame, posterAmbient } from '/src/view/helpers.js?v=f702c14e1e74';
-import { _posterForma, _sectionColor, makeMesaDeLuzSVG } from '/src/view/components.js?v=f702c14e1e74';
-import { el, icono, svg } from './base.js?v=f702c14e1e74';
-import { dia, hora } from '../dominio/tiempo.js?v=f702c14e1e74';
-import { mayus, pegar, sinEmoji } from '../dominio/palabras.js?v=f702c14e1e74';
-import { cambioDia, cambioHora, cambioSala } from '../dominio/jornada.js?v=f702c14e1e74';
+import { editorialFrame, posterAmbient } from '/src/view/helpers.js?v=96229be7d93e';
+import { _posterForma, _sectionColor, makeMesaDeLuzSVG } from '/src/view/components.js?v=96229be7d93e';
+import { el, icono, svg } from './base.js?v=96229be7d93e';
+import { dia, hora } from '../dominio/tiempo.js?v=96229be7d93e';
+import { mayus, pegar, sinEmoji } from '../dominio/palabras.js?v=96229be7d93e';
+import { cambioDia, cambioHora, cambioSala } from '../dominio/jornada.js?v=96229be7d93e';
 // La obra se dibuja como en la app: su afiche; un programa de cortos, con los afiches de sus obras; un fotograma, enmarcado; y sin nada de eso, la boleta con el título.
 // Los dibujos se guardan: al refrescar la pantalla los afiches no parpadean.
 const dibujos = new Map(), boletaDe = (f, clase, titulo) => el('img', { className: clase, alt: '', src: _posterForma({ forma: 'boleta', title: titulo, accent: _sectionColor(f.seccion) }) });

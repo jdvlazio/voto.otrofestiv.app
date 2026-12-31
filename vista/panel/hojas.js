@@ -1,15 +1,15 @@
 // Las hojas de quien coordina. Cada una hace una sola tarea; si lo que mostraba ya no existe, se cierra.
-import { dibujo, el } from '../base.js?v=f702c14e1e74';
-import { ponerHoja } from '../capas.js?v=f702c14e1e74';
-import { EMAIL } from '../ingreso.js?v=f702c14e1e74';
-import { ficha } from '../obra.js?v=f702c14e1e74';
-import { alFinal, bloque, discreto, fila, listado, opcion, parrafo, peligro, pill, primario, qr, secundario } from '../piezas.js?v=f702c14e1e74';
-import { fecha, hora } from '../../dominio/tiempo.js?v=f702c14e1e74';
-import { nombrePropio, sinRepetir } from '../../dominio/palabras.js?v=f702c14e1e74';
-import { cubre, equipoDe, otraAEsaHora, paso, vencida, viva } from '../../dominio/jornada.js?v=f702c14e1e74';
-import { correccion } from '../../dominio/correccion.js?v=f702c14e1e74';
-import { confirmaron, entradas, escaneados, T } from '../../textos/coordinador.js?v=f702c14e1e74';
-import { cuando, cuandoDonde, diaChico, diaEntero, ingreso, loQueCubre } from './nombres.js?v=f702c14e1e74';
+import { dibujo, el } from '../base.js?v=96229be7d93e';
+import { ponerHoja } from '../capas.js?v=96229be7d93e';
+import { EMAIL } from '../ingreso.js?v=96229be7d93e';
+import { ficha } from '../obra.js?v=96229be7d93e';
+import { alFinal, bloque, discreto, fila, listado, opcion, parrafo, peligro, pill, primario, qr, secundario } from '../piezas.js?v=96229be7d93e';
+import { fecha, hora } from '../../dominio/tiempo.js?v=96229be7d93e';
+import { nombrePropio, sinRepetir } from '../../dominio/palabras.js?v=96229be7d93e';
+import { cubre, equipoDe, otraAEsaHora, paso, vencida, viva } from '../../dominio/jornada.js?v=96229be7d93e';
+import { correccion } from '../../dominio/correccion.js?v=96229be7d93e';
+import { confirmaron, entradas, escaneados, T } from '../../textos/coordinador.js?v=96229be7d93e';
+import { cuando, cuandoDonde, diaChico, diaEntero, ingreso, loQueCubre } from './nombres.js?v=96229be7d93e';
 
 const rotulo = t => el('div', { className: 'av-sheet-lbl' }, t), opciones = (...n) => el('div', { className: 'opciones' }, ...n);
 
