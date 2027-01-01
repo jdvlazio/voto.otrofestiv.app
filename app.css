@@ -1572,6 +1572,14 @@ background:radial-gradient(ellipse 85% 55% at 100% 100%,color-mix(in srgb,var(--
 .pv-range{position:absolute;inset:0;width:100%;height:100%;opacity:.01;cursor:pointer;z-index:2;-webkit-appearance:none;appearance:none;background:transparent;touch-action:none;margin:0}
 .pv-range::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:44px;background:transparent}
 .pv-actions{padding:0 20px 44px;display:flex;gap:var(--sp-2)}
+/* Calificar (1 ene 2027): las estrellas y su pista van junto al póster, al pie; la pregunta queda como nombre del control para el lector de pantalla. */
+.pv-datos{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+.pv-datos .pv-stars-area{padding:var(--sp-2) 0 0;margin:auto 0 0 -5px;justify-content:flex-start}
+.pv-datos .pv-stars-row{gap:0;width:100%;max-width:230px}
+.pv-datos .pv-star{flex:1;width:auto}
+.pv-datos .pv-question{padding:0;text-align:left}
+.pv-datos .pv-question-text{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.pv-datos .pv-question-hint{margin-top:0}
 .pv-btn-save{flex:2} /* anatomía: regla dueña */
 .pv-btn-later{flex:1;background:none;border:1px solid var(--bdr);border-radius:var(--r-pill);color:var(--gray);font-family:var(--font);font-size:var(--t-base);font-weight:var(--w-semi);padding:0 var(--sp-btn);cursor:pointer;white-space:nowrap}
 .conflict-sheet-overlay{position:fixed;inset:0;background:var(--overlay-blur-72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);z-index:9180;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s,visibility 0s linear .4s}

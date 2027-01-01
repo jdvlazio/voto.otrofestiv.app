@@ -1,13 +1,13 @@
 // Vista «Acta»: antes del cierre, qué falta para que cuente; después, los puestos.
-import { el, icono, seccion, vacio } from '../base.js?v=c5bfe9b8a26c';
-import { ambiente, cara } from '../obra.js?v=c5bfe9b8a26c';
-import { aviso, bloque, fila, listado, parrafo, primario, sec } from '../piezas.js?v=c5bfe9b8a26c';
-import { alas, dia, fecha } from '../../dominio/tiempo.js?v=c5bfe9b8a26c';
-import { dosDecimales } from '../../dominio/palabras.js?v=c5bfe9b8a26c';
-import { paso, viva } from '../../dominio/jornada.js?v=c5bfe9b8a26c';
-import { puestos } from '../../dominio/acta.js?v=c5bfe9b8a26c';
-import { dicho, T } from '../../textos/coordinador.js?v=c5bfe9b8a26c';
-import { cuandoDonde } from './nombres.js?v=c5bfe9b8a26c';
+import { el, icono, seccion, vacio } from '../base.js?v=c61d01b5426a';
+import { ambiente, cara } from '../obra.js?v=c61d01b5426a';
+import { aviso, bloque, fila, listado, parrafo, primario, sec } from '../piezas.js?v=c61d01b5426a';
+import { alas, dia, fecha } from '../../dominio/tiempo.js?v=c61d01b5426a';
+import { dosDecimales } from '../../dominio/palabras.js?v=c61d01b5426a';
+import { paso, viva } from '../../dominio/jornada.js?v=c61d01b5426a';
+import { puestos } from '../../dominio/acta.js?v=c61d01b5426a';
+import { dicho, T } from '../../textos/coordinador.js?v=c61d01b5426a';
+import { cuandoDonde } from './nombres.js?v=c61d01b5426a';
 
 function antesDelCierre({ d, j }, a) {
   const vivas = d.funciones.filter(viva), cuentan = vivas.filter(f => f.escaneos > 0 && !f.motivo).length, otras = vivas.filter(f => paso(f, j.ahora) && f.escaneos > 0 && f.motivo);

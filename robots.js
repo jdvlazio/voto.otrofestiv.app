@@ -1,6 +1,6 @@
 // Control antirobots de la inscripción (Cloudflare Turnstile). Casi nadie lo ve: solo aparece si hace falta tocar una casilla.
 // Ninguna otra página lo carga. El programa de Cloudflare no se copia: tiene que venir de su dirección.
-import { el } from './vista/base.js?v=c5bfe9b8a26c';
+import { el } from './vista/base.js?v=c61d01b5426a';
 // La clave pública la pone el servidor o compilar.mjs. Vacía: sin control.
 const CLAVE = "0x4AAAAAAGzXW35wFGTbD42p";
 let carga, quitar = () => {};
