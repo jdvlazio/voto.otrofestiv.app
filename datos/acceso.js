@@ -1,6 +1,6 @@
 // Con qué entra cada página del equipo: en otrofestiv.app/equipo/, con la cuenta; en las páginas de antes, con la clave de su enlace.
-import { cajon } from './cajon.js?v=96229be7d93e';
-import { pedir, pedirCuenta } from './red.js?v=96229be7d93e';
+import { cajon } from './cajon.js?v=c5bfe9b8a26c';
+import { pedir, pedirCuenta } from './red.js?v=c5bfe9b8a26c';
 
 // La misma llave que deja la app al abrir la Cuenta (src/controller/equipo.js): { sesion, roles, correo, app }.
 const LLAVE = 'otrofestiv_equipo', CERRAR = 'otrofestiv_equipo_cerrar';
