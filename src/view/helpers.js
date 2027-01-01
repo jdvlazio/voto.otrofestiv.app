@@ -5,20 +5,20 @@
 // _POSTERS_N) + setters; main.js (loadFestival) los re-popula vía setters.
 // _lang se lee vía STATE BRIDGE (globalThis) igual que el resto de la capa view.
 
-import { FESTIVAL_BUFFER, FESTIVAL_QA_MIN, FESTIVAL_CONFIG, TMDB_IMG } from '../config.js?v=c61d01b5426a';
+import { FESTIVAL_BUFFER, FESTIVAL_QA_MIN, FESTIVAL_CONFIG, TMDB_IMG } from '../config.js?v=edde046bcaa9';
 import {
   DAY_ABBR, DAY_NUM, ICONS, datosFila, tituloCortes, _buildPosterMini, _lineasTitulo, _posterForma, _datoCompuesto, _fitLines, _secLabel, _seccionPartes, _sectionColor,
   makeProgramPoster, makeEventPoster, makeSorpresaPoster, makeMesaDeLuzSVG, escXML, _langDates, parseProgramTitle,
-} from './components.js?v=c61d01b5426a';
-export { tituloCortes, tituloHTML, tituloPartes, tituloFrase, obrasDeMas } from './components.js?v=c61d01b5426a';
+} from './components.js?v=edde046bcaa9';
+export { tituloCortes, tituloHTML, tituloPartes, tituloFrase, obrasDeMas } from './components.js?v=edde046bcaa9';
 // _langDates se REEXPORTA: el dueño vive en components.js (helpers importa
 // components — el ciclo decide dónde vive; ver el comentario del dueño).
 export { _langDates };
-import { toMin, minToStr, durEstimada, simNow, simTodayStr, _festDate, _festNowMin } from '../domain/time.js?v=c61d01b5426a';
-import { blockDuration, effectiveDuration, screeningBlockEndMin, screeningQaOnly , abiertaFase, _djb2, premiereBadgeKey, screeningPassed} from '../domain/film.js?v=c61d01b5426a';
-import { _resolveVenue, travelMins } from '../domain/festival.js?v=c61d01b5426a'; import { screensConflictReason } from '../domain/schedule.js?v=c61d01b5426a';
-import { paisesEn } from '../domain/banderas.js?v=c61d01b5426a'; import { state } from '../state/state.js?v=c61d01b5426a';
-import { t } from '../i18n/i18n.js?v=c61d01b5426a';
+import { toMin, minToStr, durEstimada, simNow, simTodayStr, _festDate, _festNowMin } from '../domain/time.js?v=edde046bcaa9';
+import { blockDuration, effectiveDuration, screeningBlockEndMin, screeningQaOnly , abiertaFase, _djb2, premiereBadgeKey, screeningPassed} from '../domain/film.js?v=edde046bcaa9';
+import { _resolveVenue, travelMins } from '../domain/festival.js?v=edde046bcaa9'; import { screensConflictReason } from '../domain/schedule.js?v=edde046bcaa9';
+import { paisesEn } from '../domain/banderas.js?v=edde046bcaa9'; import { state } from '../state/state.js?v=edde046bcaa9';
+import { t } from '../i18n/i18n.js?v=edde046bcaa9';
 
 // ── Lets module-owned (D-7-3) — re-populados por loadFestival vía setters ──────
 let DAY_SHORT={Martes:'MAR 14',    Miércoles:'MIÉ 15',    Jueves:'JUE 16',
