@@ -1,6 +1,6 @@
 // La Cuenta de la app (.auth-sheet), con los modos de esa persona. Es la misma hoja en la app y en las páginas del equipo.
-import { dibujo, el } from './base.js?v=6e3060b1f2b7';
-import { C } from '../textos/cuenta.js?v=6e3060b1f2b7';
+import { dibujo, el } from './base.js?v=6de1d4ab74c0';
+import { C } from '../textos/cuenta.js?v=6de1d4ab74c0';
 
 const ICONO = { asistente: 'user', coordinador: 'list', voluntario: 'scanLine' };
 const fila = ({ rol, nombre }, activo, alTocar) => el('button', { className: `modo${activo ? ' on' : ''}`, 'aria-current': activo ? 'true' : 'false', onclick: alTocar },
