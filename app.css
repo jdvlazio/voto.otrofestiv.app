@@ -400,26 +400,13 @@ h1.hdr-wordmark,.hdr-wordmark{margin:0;font-family:var(--font);font-size:var(--t
 .sync-dot.sync-live{display:block;background:var(--green)}
 .auth-btn .sync-dot.sync-err{display:block;width:12px;height:12px;background:var(--red);border:2px solid var(--bg);top:-3px;right:-4px;bottom:auto} /* la última subida falló */
 
-.lang-toggle{position:relative;margin-left:var(--sp-2);flex-shrink:0}
-.lang-trigger{display:flex;align-items:center;gap:var(--sp-1);background:none;border:none;cursor:pointer;padding:var(--sp-1);border-radius:var(--r-sm);-webkit-tap-highlight-color:transparent}
-.lang-trigger-code{font-size:var(--t-xs);font-weight:var(--w-bold);letter-spacing:.06em;line-height:1;color:var(--white)}
-.lang-trigger-chev{display:flex;align-items:center;color:var(--gray2);transition:transform var(--tr-base)}
-.lang-toggle.open .lang-trigger-chev{transform:rotate(180deg)}
-.lang-dropdown{position:absolute;top:calc(100% + var(--sp-1));right:0;z-index:201;min-width:148px;background:var(--card-a);border:1px solid var(--bdr);border-radius:var(--r-md);overflow:hidden;display:none;box-shadow:0 8px 24px var(--overlay-40)}
-.lang-toggle.open .lang-dropdown{display:block}
-.lang-opt{display:flex;align-items:center;gap:var(--sp-2);width:100%;background:none;border:none;cursor:pointer;padding:var(--sp-2) var(--sp-3);font-family:var(--font);font-size:var(--t-sm);font-weight:var(--w-semi);color:var(--white);text-align:left;-webkit-tap-highlight-color:transparent;transition:background var(--tr-base),color var(--tr-base)}
-.lang-opt:not(:last-child){border-bottom:1px solid var(--bdr-l)}
-.lang-opt-code{font-size:var(--t-xs);font-weight:var(--w-bold);letter-spacing:.08em;line-height:1;min-width:22px;color:var(--gray2)}
-.lang-opt.on .lang-opt-code{color:var(--amber)}
-.lang-opt.on{color:var(--amber);background:rgba(245,158,11,.06)}
 /* Fila wordmark + account */
 .hdr-top{display:flex;align-items:center;padding:var(--sp-2) var(--sp-4);min-height:36px;width:100%}
 .hdr-top .hdr-wordmark{flex:none;margin:0}
 .hdr-top .hdr-search-icon{margin-left:auto}
-.hdr-top .lang-toggle{margin-left:var(--sp-1)}
 /* COLUMNA DERECHA: el dibujo de cuenta, vista y corazón termina a 16px
    del borde (--sp-4), no la caja del botón. Guardián: tests/alineacion.spec.js. */
-.hdr-top .auth-btn{margin-left:var(--sp-2);margin-right:-10px}
+.hdr-top .auth-btn{margin-left:var(--sp-3);margin-right:-10px} /* 44 entre centros de lupa y cuenta */
 .hdr-top .auth-btn.signed-in{margin-right:-2px}
 .sync-dot{position:absolute;top:2px;right:2px;width:6px;height:6px;border-radius:50%;display:none}
 
@@ -448,7 +435,6 @@ h1.hdr-wordmark,.hdr-wordmark{margin:0;font-family:var(--font);font-size:var(--t
    un reset de botón y solo esta clase no lo era. El anillo de foco ya
    existía: `:focus-visible{outline:2px solid var(--amber)}`. */
 .auth-cancel{display:block;width:100%;text-align:center;margin-top:var(--sp-3)}
-.auth-privacidad{display:flex;align-items:center;justify-content:center;min-height:44px;color:var(--gray);font-size:var(--t-sm);text-decoration:none}
 
 .auth-delete-btn{display:block;width:100%;padding:var(--sp-btn);margin-top:var(--sp-1);border:none;background:transparent;color:var(--red);font-size:var(--t-sm);font-weight:var(--w-med);cursor:pointer;transition:opacity .2s}
 .auth-delete-btn:hover{opacity:.7}
@@ -463,6 +449,26 @@ h1.hdr-wordmark,.hdr-wordmark{margin:0;font-family:var(--font);font-size:var(--t
 .modo:focus-visible{outline-offset:-2px}
 .modos[hidden]{display:none}
 .auth-signout-btn{width:100%;padding:var(--sp-btn);background:var(--surf-2);color:var(--white-60);border:1px solid var(--bdr);border-radius:var(--r);font-size:var(--t-base);cursor:pointer;margin-top:var(--sp-3)}
+/* LA CUENTA (1 ene 2027): quién sos y una lista. Mismo margen que la cabecera (--sp-4).
+   Va bajo #auth-sheet porque las páginas del voto comparten las clases .auth-*. */
+#auth-sheet .auth-sheet-inner{padding:var(--sp-5) var(--sp-4) calc(var(--sp-2) + env(safe-area-inset-bottom))}
+#auth-sheet .auth-sheet-title{margin-bottom:var(--sp-1);padding-right:44px}
+#auth-sheet .auth-sheet-sub{margin-bottom:var(--sp-4);line-height:1.5;overflow-wrap:anywhere}
+#auth-sheet .pel-sheet-close{top:12px;right:-1px} /* el dibujo, no la caja, termina en el margen */
+#auth-sheet .modos{margin:0 calc(-1*var(--sp-4));border-bottom:0}
+#auth-sheet .modo{min-height:52px;font-family:var(--font);padding-left:var(--sp-4);padding-right:var(--sp-4);border-color:var(--bdr-l)}
+.cta-lista{margin:0 calc(-1*var(--sp-4))}
+#auth-sheet .cta-fila{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;margin:0;padding:0 var(--sp-4);background:none;border:0;border-top:1px solid var(--bdr-l);border-radius:0;font-family:var(--font);font-size:var(--t-base);font-weight:var(--w-med);color:var(--white);text-align:left;text-decoration:none;cursor:pointer}
+#auth-sheet .cta-fila svg{color:var(--gray2);margin-right:-5px}
+#auth-sheet .auth-delete-btn{color:var(--red)}
+#auth-sheet-step1:not([style*="none"])~.cta-lista,#auth-sheet-step2:not([style*="none"])~.cta-lista{margin-top:var(--sp-5)}
+#auth-sheet-step3[style*="none"]~.cta-lista .cta-sesion{display:none}
+.cta-pierde{padding:var(--sp-3) var(--sp-4) 0;border-top:1px solid var(--bdr-l);font-size:var(--t-sm);color:var(--gray)}
+#auth-sheet .cta-pierde:not([hidden])+.cta-fila{border-top:0}
+#auth-sheet div.cta-fila{cursor:default}
+.cta-lang{display:flex;gap:var(--sp-5)}
+.lang-opt{min-height:44px;padding:0;background:none;border:0;font:inherit;color:var(--gray);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lang-opt.on{color:var(--amber);font-weight:var(--w-semi)}
 /* Barra de contexto — Opción C
    Vive dentro de .hdr (padding:var(--sp-5)).
    margin negativo cancela ese padding → barra full-width.
@@ -3280,8 +3286,8 @@ background:radial-gradient(ellipse 85% 55% at 100% 100%,color-mix(in srgb,var(--
    El teclado ajusta su altura via visualViewport.
    La página detrás no se ve, no interfiere.                              */
 .hdr-search-icon{
-  margin-right:4px;width:32px;min-height:34px;
-  display:flex;align-items:center;justify-content:center;padding-right:4px;
+  width:32px;min-height:34px;
+  display:flex;align-items:center;justify-content:center;padding:0;
   background:none;border:none;cursor:pointer;
   color:var(--gray);flex-shrink:0;
   -webkit-tap-highlight-color:transparent;
@@ -3446,7 +3452,6 @@ body.buscando .hdr-search-icon{visibility:hidden} /* la lupa ya está en el camp
 .mb-3{margin-bottom:var(--sp-3)}
 .row-sm{display:flex;align-items:center;gap:var(--sp-2)}
 .mb-2{margin-bottom:var(--sp-2)}
-.mt-2{margin-top:var(--sp-2)}
 .txt-xs{font-size:var(--t-xs)}
 .pad-muted{padding:var(--sp-4);color:var(--gray);font-size:var(--t-base)}
 /* notice-detail = detalle del notice-badge. Sin caja: el color ya lo distingue. */

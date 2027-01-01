@@ -1,6 +1,6 @@
 // Todo lo que lee quien coordina. Ningún texto se escribe en la vista ni en las acciones: guardián [voto-textos].
 // \u00a0 y \n marcan dónde se corta la línea: antes de una preposición o conjunción, nunca después.
-import { varios } from '../dominio/palabras.js?v=edde046bcaa9';
+import { varios } from '../dominio/palabras.js?v=6e3060b1f2b7';
 
 export const entradas = n => varios(n, 'entrada', 'entradas');
 export const funciones = n => varios(n, 'función', 'funciones');

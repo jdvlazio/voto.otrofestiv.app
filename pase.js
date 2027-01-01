@@ -1,10 +1,10 @@
-import { conCuenta, qrDibujado, franja, icono, $, el, encabezado, vista, seccion, vacio, cargando } from './vista/base.js?v=edde046bcaa9';
-import { pedir, alDia } from './datos/red.js?v=edde046bcaa9';
-import { conEmail, enEspera, enviar, noSalio, olvidarNueva, rescatar } from './email.js?v=edde046bcaa9';
-import { alas, desde, dia } from './dominio/tiempo.js?v=edde046bcaa9';
-import { cajon } from './datos/cajon.js?v=edde046bcaa9';
-import { ficha, ambiente, confirmado, notaChica, SIN_CONFIRMAR } from './vista/obra.js?v=edde046bcaa9';
-import qrcode from '/qrcode.js?v=edde046bcaa9';
+import { conCuenta, qrDibujado, franja, icono, $, el, encabezado, vista, seccion, vacio, cargando } from './vista/base.js?v=6e3060b1f2b7';
+import { pedir, alDia } from './datos/red.js?v=6e3060b1f2b7';
+import { conEmail, enEspera, enviar, noSalio, olvidarNueva, rescatar } from './email.js?v=6e3060b1f2b7';
+import { alas, desde, dia } from './dominio/tiempo.js?v=6e3060b1f2b7';
+import { cajon } from './datos/cajon.js?v=6e3060b1f2b7';
+import { ficha, ambiente, confirmado, notaChica, SIN_CONFIRMAR } from './vista/obra.js?v=6e3060b1f2b7';
+import qrcode from '/qrcode.js?v=6e3060b1f2b7';
 const app = $('#app'); let ultimo = '', pidiendo = false, luego = null; // luego: lo que llegó con la hoja «Tu QR» abierta
 // Si el teléfono no deja guardar, al cerrar la página se pierde el QR: se pide el email antes, y los enlaces de votar no piden la sesión.
 const guarda = cajon.poner('voto.guarda', '1');

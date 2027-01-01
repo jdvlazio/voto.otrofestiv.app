@@ -1,11 +1,11 @@
 // Vista «Público»: el código para que la gente entre a su página. Todo lo que no existirá en el producto va junto y al final.
-import { el } from '../base.js?v=edde046bcaa9';
-import { bloque, parrafo, peligro, qr, sec, secundario } from '../piezas.js?v=edde046bcaa9';
-import { dia, hora } from '../../dominio/tiempo.js?v=edde046bcaa9';
-import { mayus } from '../../dominio/palabras.js?v=edde046bcaa9';
-import { empezo, viva } from '../../dominio/jornada.js?v=edde046bcaa9';
-import { T } from '../../textos/coordinador.js?v=edde046bcaa9';
-import { nombrar } from './nombres.js?v=edde046bcaa9';
+import { el } from '../base.js?v=6e3060b1f2b7';
+import { bloque, parrafo, peligro, qr, sec, secundario } from '../piezas.js?v=6e3060b1f2b7';
+import { dia, hora } from '../../dominio/tiempo.js?v=6e3060b1f2b7';
+import { mayus } from '../../dominio/palabras.js?v=6e3060b1f2b7';
+import { empezo, viva } from '../../dominio/jornada.js?v=6e3060b1f2b7';
+import { T } from '../../textos/coordinador.js?v=6e3060b1f2b7';
+import { nombrar } from './nombres.js?v=6e3060b1f2b7';
 
 // Igual que «Eliminar cuenta» en la app: el mismo botón pide un segundo toque y a los 4 segundos se arrepiente solo.
 function borrarTodo(armado, a) {

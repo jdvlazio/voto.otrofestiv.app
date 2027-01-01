@@ -1,5 +1,5 @@
 // Lo único que habla con el servidor.
-import { alDiaConLaVersion } from './version.js?v=edde046bcaa9';
+import { alDiaConLaVersion } from './version.js?v=6e3060b1f2b7';
 // Sin certificado de confianza el navegador no lo permite: la página funciona igual, pero sin internet no vuelve a abrir.
 alDiaConLaVersion('/sw.js', () => conPlazo(8000, signal => fetch('/version.json', { cache: 'no-store', signal }).then(r => r.ok ? r.json() : {}).then(x => x.version)));
 // Al publicar las páginas aparte, compilar.mjs pone acá la dirección de la función.
