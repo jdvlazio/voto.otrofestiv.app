@@ -1,6 +1,6 @@
 // Lo que va por encima de la pantalla, como en la app: aviso (feedback.js), confirmación, hoja y desplegable (overlays.js).
-import { el, dibujo } from './base.js?v=bb38a6af2bdb';
-import { abrirCapa, cerrarCapa } from './teclado.js?v=bb38a6af2bdb';
+import { el, dibujo } from './base.js?v=4037d0f4a648';
+import { abrirCapa, cerrarCapa } from './teclado.js?v=4037d0f4a648';
 
 const telon = el('div', { className: 'av-sheet-overlay' }), aviso = el('div', { className: 'prio-toast', role: 'status', hidden: true });
 document.body.append(telon, aviso);
