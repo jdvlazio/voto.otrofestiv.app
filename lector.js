@@ -1,15 +1,15 @@
-import { abrePuerta as abre, cierraPuerta as cierra, cierraTarde } from './dominio/puerta.js?v=5bd795213781';
-import { $, el, franja, icono, encabezado, vista, seccion, vacio, cargando } from './vista/base.js?v=5bd795213781';
-import { pedir, alDia } from './datos/red.js?v=5bd795213781';
-import { alas, dia, hora } from './dominio/tiempo.js?v=5bd795213781';
-import { agrupar, varios } from './dominio/palabras.js?v=5bd795213781';
-import { cajon } from './datos/cajon.js?v=5bd795213781';
-import { olvidarVuelta } from './dominio/muestra.js?v=5bd795213781';
-import { para } from './dominio/qr.js?v=5bd795213781';
-import { cara, ficha } from './vista/obra.js?v=5bd795213781';
-import { cajaDelLector, CON_CUENTA, credencial, FESTIVAL } from './datos/acceso.js?v=5bd795213781';
-import { prepararCuenta } from './cuenta.js?v=5bd795213781';
-import { C } from './textos/cuenta.js?v=5bd795213781';
+import { abrePuerta as abre, cierraPuerta as cierra, cierraTarde } from './dominio/puerta.js?v=bb38a6af2bdb';
+import { $, el, franja, icono, encabezado, vista, seccion, vacio, cargando } from './vista/base.js?v=bb38a6af2bdb';
+import { pedir, alDia } from './datos/red.js?v=bb38a6af2bdb';
+import { alas, dia, hora } from './dominio/tiempo.js?v=bb38a6af2bdb';
+import { agrupar, varios } from './dominio/palabras.js?v=bb38a6af2bdb';
+import { cajon } from './datos/cajon.js?v=bb38a6af2bdb';
+import { olvidarVuelta } from './dominio/muestra.js?v=bb38a6af2bdb';
+import { para } from './dominio/qr.js?v=bb38a6af2bdb';
+import { cara, ficha } from './vista/obra.js?v=bb38a6af2bdb';
+import { cajaDelLector, CON_CUENTA, credencial, FESTIVAL } from './datos/acceso.js?v=bb38a6af2bdb';
+import { prepararCuenta } from './cuenta.js?v=bb38a6af2bdb';
+import { C } from './textos/cuenta.js?v=bb38a6af2bdb';
 const app = $('#app'), K = cajaDelLector(), festival = prepararCuenta('voluntario', async () => { await subir(); return g.cola.length; }), cabeza = () => encabezado(festival);
 // tarde: las funciones que empezaron tarde y se siguen escaneando. perdidas: las que subieron cuando ya no contaban.
 const g = { cola: [], vistos: {}, tarde: {}, perdidas: null, ...JSON.parse(cajon.leer(K) || '{}') };

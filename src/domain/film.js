@@ -10,8 +10,8 @@
 // WORKER: las sched pure fns tienen COPIAS en el template del calc worker; el
 //   worker las consume vía fn.toString() (calc.js, sin eval desde el 26 oct). [worker-overlap] valida.
 
-import { FESTIVAL_QA_MIN } from "../config.js?v=5bd795213781";
-import { parseDur, _festDate, simNow, festivalEnded, toMin, hora24 } from "./time.js?v=5bd795213781";
+import { FESTIVAL_QA_MIN } from "../config.js?v=bb38a6af2bdb";
+import { parseDur, _festDate, simNow, festivalEnded, toMin, hora24 } from "./time.js?v=bb38a6af2bdb";
 
 // p8 Step 8d-1: normTitle — normaliza comillas tipográficas en títulos (punto
 // único). Puro. Reubicado desde main.js; main.js lo re-importa + re-expone global

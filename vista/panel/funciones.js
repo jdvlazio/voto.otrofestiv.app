@@ -1,12 +1,12 @@
 // Vista «Funciones»: el programa por lo que hay que hacer.
-import { dibujo, el, vacio } from '../base.js?v=5bd795213781';
-import { antesEra, cara } from '../obra.js?v=5bd795213781';
-import { aviso, bloque, fila, listado, parrafo, pill, sec } from '../piezas.js?v=5bd795213781';
-import { alas, dia, fecha, hora } from '../../dominio/tiempo.js?v=5bd795213781';
-import { agrupar, contar, mayus } from '../../dominio/palabras.js?v=5bd795213781';
-import { abrePuerta } from '../../dominio/puerta.js?v=5bd795213781';
-import { empezo, equipoDe, entrando, grupos, paso, viene, viva } from '../../dominio/jornada.js?v=5bd795213781';
-import { dicho, escaneados, GRUPOS, T } from '../../textos/coordinador.js?v=5bd795213781';
+import { dibujo, el, vacio } from '../base.js?v=bb38a6af2bdb';
+import { antesEra, cara } from '../obra.js?v=bb38a6af2bdb';
+import { aviso, bloque, fila, listado, parrafo, pill, sec } from '../piezas.js?v=bb38a6af2bdb';
+import { alas, dia, fecha, hora } from '../../dominio/tiempo.js?v=bb38a6af2bdb';
+import { agrupar, contar, mayus } from '../../dominio/palabras.js?v=bb38a6af2bdb';
+import { abrePuerta } from '../../dominio/puerta.js?v=bb38a6af2bdb';
+import { empezo, equipoDe, entrando, grupos, paso, viene, viva } from '../../dominio/jornada.js?v=bb38a6af2bdb';
+import { dicho, escaneados, GRUPOS, T } from '../../textos/coordinador.js?v=bb38a6af2bdb';
 
 function pieDe(f, j) {
   if (entrando(f, j.ahora)) return empezo(f, j.ahora) && !f.escaneos && !f.por_revisar && aviso('alert', escaneados(0));
