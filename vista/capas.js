@@ -1,6 +1,6 @@
 // Lo que va por encima de la pantalla, como en la app: aviso (feedback.js), confirmación, hoja y desplegable (overlays.js).
-import { el, dibujo } from './base.js?v=4037d0f4a648';
-import { abrirCapa, cerrarCapa } from './teclado.js?v=4037d0f4a648';
+import { el, dibujo } from './base.js?v=5427e7f208ad';
+import { abrirCapa, cerrarCapa } from './teclado.js?v=5427e7f208ad';
 
 const telon = el('div', { className: 'av-sheet-overlay' }), aviso = el('div', { className: 'prio-toast', role: 'status', hidden: true });
 document.body.append(telon, aviso);
@@ -42,7 +42,7 @@ export const recordarFoco = () => { volverA = senas(document.activeElement); };
 export function ponerHoja({ cual, titulo, sub, cerrar, conFicha }, ...n) {
   const marca = cual + titulo, nueva = telon.dataset.hoja !== marca, sube = nueva ? 0 : telon.firstChild?.scrollTop ?? 0, tenia = conFoco(telon);
   const cuerpo = el('div', { className: 'auth-sheet-body', role: 'dialog', 'aria-modal': 'true', 'aria-label': titulo, tabIndex: -1 },
-    el('div', { className: 'sheet-handle-bar' }), !conFicha && el('div', { className: 'sheet-title' }, titulo), sub && el('div', { className: 'sheet-subtitle' }, sub), ...n);
+    !conFicha && el('div', { className: 'sheet-title' }, titulo), sub && el('div', { className: 'sheet-subtitle' }, sub), ...n);
   alCerrar = cerrar; telon.dataset.hoja = marca; telon.replaceChildren(cuerpo); telon.classList.add('open'); pagina().inert = true; abrirCapa(telon);
   // El teclado se abre cuando la persona toca el campo: abrirlo solo, con la hoja recién puesta, corre la barrita de escritura.
   cuerpo.scrollTop = sube; if (nueva) cuerpo.focus({ preventScroll: true }); else enfocar(telon, tenia);
