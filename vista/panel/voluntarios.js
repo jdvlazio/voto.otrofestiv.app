@@ -1,9 +1,9 @@
 // Vista «Voluntarios»: cada uno cubre salas enteras; si el festival mueve o suma una función ahí, le llega sola.
-import { el, vacio } from '../base.js?v=ac569f383d4f';
-import { alFinal, aviso, fila, listado, pill, primario } from '../piezas.js?v=ac569f383d4f';
-import { funciones as cuantas, T } from '../../textos/coordinador.js?v=ac569f383d4f';
-import { incomunicado } from '../../dominio/jornada.js?v=ac569f383d4f';
-import { cuando, ingreso, loQueCubre, nombrar } from './nombres.js?v=ac569f383d4f';
+import { el, vacio } from '../base.js?v=5bd795213781';
+import { alFinal, aviso, fila, listado, pill, primario } from '../piezas.js?v=5bd795213781';
+import { funciones as cuantas, T } from '../../textos/coordinador.js?v=5bd795213781';
+import { incomunicado } from '../../dominio/jornada.js?v=5bd795213781';
+import { cuando, ingreso, loQueCubre, nombrar } from './nombres.js?v=5bd795213781';
 
 export function voluntarios({ d, j, conCuenta }, a) {
   const sola = x => fila({ titulo: x, metas: [cuantas(j.solas.filter(f => f.sala === x).length)], fin: alFinal(pill(T.invitar, () => a.invitarASala(x), { pide: true, nombre: T.invitarA(x) })) });

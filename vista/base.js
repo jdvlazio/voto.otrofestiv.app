@@ -1,5 +1,5 @@
 // Las piezas mínimas de todas las páginas, con las clases y los dibujos de la app.
-import { ICONS } from '/src/view/components.js?v=ac569f383d4f';
+import { ICONS } from '/src/view/components.js?v=5bd795213781';
 export const $ = s => document.querySelector(s);
 // Arma nodos con textContent: nada de lo que llega del servidor se interpreta como HTML.
 export function el(etiqueta, props = {}, ...hijos) {
