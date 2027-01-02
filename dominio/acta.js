@@ -1,5 +1,5 @@
 // Puestos y archivo del acta. Puro. Las cuentas de los votos las hace la base; acá solo se ordenan para mostrarlas.
-import { dosDecimales, sinEmoji } from './palabras.js?v=c69f1cb8312f';
+import { dosDecimales, sinEmoji } from './palabras.js?v=82719ac0c1f8';
 // Al mirar una sección, los puestos son los de esa sección.
 export function puestos(obras, seccion) {
   const suyas = obras.filter(o => !seccion || sinEmoji(o.seccion) === seccion), con = suyas.filter(o => o.puesto);
