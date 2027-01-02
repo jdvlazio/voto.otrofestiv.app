@@ -1,10 +1,10 @@
 // Email y código del público: lo usan el QR (para entrar con un email que ya tenía QR) y la hoja de votar (para confirmarlo la primera vez).
-import { $, el, encabezado } from './vista/base.js?v=6de1d4ab74c0';
-import { pedir } from './datos/red.js?v=6de1d4ab74c0';
-import { parecido } from './dominio/correo.js?v=6de1d4ab74c0';
-import { cajon } from './datos/cajon.js?v=6de1d4ab74c0';
-import { EMAIL, hojaDeIngreso as hoja } from './vista/ingreso.js?v=6de1d4ab74c0';
-import { control } from './robots.js?v=6de1d4ab74c0';
+import { $, el, encabezado } from './vista/base.js?v=c69f1cb8312f';
+import { pedir } from './datos/red.js?v=c69f1cb8312f';
+import { parecido } from './dominio/correo.js?v=c69f1cb8312f';
+import { cajon } from './datos/cajon.js?v=c69f1cb8312f';
+import { EMAIL, hojaDeIngreso as hoja } from './vista/ingreso.js?v=c69f1cb8312f';
+import { control } from './robots.js?v=c69f1cb8312f';
 export const enviar = (r, b, plazo) => pedir(r, b, plazo).catch(e => ({ error: e.servidor ? 'servidor' : 'red' }));
 export const SIN_RED = 'Sin conexión. Intentá de nuevo.', NO_SE_PUDO = 'No se pudo. Intentá de nuevo.';
 export const noSalio = e => e === 'red' ? SIN_RED : NO_SE_PUDO;

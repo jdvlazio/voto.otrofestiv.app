@@ -5,20 +5,20 @@
 // _POSTERS_N) + setters; main.js (loadFestival) los re-popula vía setters.
 // _lang se lee vía STATE BRIDGE (globalThis) igual que el resto de la capa view.
 
-import { FESTIVAL_BUFFER, FESTIVAL_QA_MIN, FESTIVAL_CONFIG, TMDB_IMG } from '../config.js?v=6de1d4ab74c0';
+import { FESTIVAL_BUFFER, FESTIVAL_QA_MIN, FESTIVAL_CONFIG, TMDB_IMG } from '../config.js?v=c69f1cb8312f';
 import {
   DAY_ABBR, DAY_NUM, ICONS, datosFila, tituloCortes, _buildPosterMini, _lineasTitulo, _posterForma, _datoCompuesto, _fitLines, _secLabel, _seccionPartes, _sectionColor,
   makeProgramPoster, makeEventPoster, makeSorpresaPoster, makeMesaDeLuzSVG, escXML, _langDates, parseProgramTitle,
-} from './components.js?v=6de1d4ab74c0';
-export { tituloCortes, tituloHTML, tituloPartes, tituloFrase, obrasDeMas } from './components.js?v=6de1d4ab74c0';
+} from './components.js?v=c69f1cb8312f';
+export { tituloCortes, tituloHTML, tituloPartes, tituloFrase, obrasDeMas } from './components.js?v=c69f1cb8312f';
 // _langDates se REEXPORTA: el dueño vive en components.js (helpers importa
 // components — el ciclo decide dónde vive; ver el comentario del dueño).
 export { _langDates };
-import { toMin, minToStr, durEstimada, simNow, simTodayStr, _festDate, _festNowMin } from '../domain/time.js?v=6de1d4ab74c0';
-import { blockDuration, effectiveDuration, screeningBlockEndMin, screeningQaOnly , abiertaFase, _djb2, premiereBadgeKey, screeningPassed} from '../domain/film.js?v=6de1d4ab74c0';
-import { _resolveVenue, travelMins } from '../domain/festival.js?v=6de1d4ab74c0'; import { screensConflictReason } from '../domain/schedule.js?v=6de1d4ab74c0';
-import { paisesEn } from '../domain/banderas.js?v=6de1d4ab74c0'; import { state } from '../state/state.js?v=6de1d4ab74c0';
-import { t } from '../i18n/i18n.js?v=6de1d4ab74c0';
+import { toMin, minToStr, durEstimada, simNow, simTodayStr, _festDate, _festNowMin } from '../domain/time.js?v=c69f1cb8312f';
+import { blockDuration, effectiveDuration, screeningBlockEndMin, screeningQaOnly , abiertaFase, _djb2, premiereBadgeKey, screeningPassed} from '../domain/film.js?v=c69f1cb8312f';
+import { _resolveVenue, travelMins } from '../domain/festival.js?v=c69f1cb8312f'; import { screensConflictReason } from '../domain/schedule.js?v=c69f1cb8312f';
+import { paisesEn } from '../domain/banderas.js?v=c69f1cb8312f'; import { state } from '../state/state.js?v=c69f1cb8312f';
+import { t } from '../i18n/i18n.js?v=c69f1cb8312f';
 
 // ── Lets module-owned (D-7-3) — re-populados por loadFestival vía setters ──────
 let DAY_SHORT={Martes:'MAR 14',    Miércoles:'MIÉ 15',    Jueves:'JUE 16',
@@ -733,6 +733,13 @@ export function venueCity(v){
   const festCity=(FESTIVAL_CONFIG[_activeFestId]||{}).city||'';
   const c=vcfg(v).city||'';
   return (c&&c!==festCity)?c:'';
+}
+// ciudadAparte(v) — la ciudad para ESCRIBIRLA junto a la sede: si el nombre ya la trae
+// («Cinemateca de Bogotá»), no se repite (1 ene 2027). Para decidir, venueCity.
+export function ciudadAparte(v){
+  const c=venueCity(v); if(!c) return '';
+  const n=x=>` ${String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()} `;
+  return n(vcfg(v).short||v).includes(n(c))?'':c;
 }
 export function keepCityOnly(sel){ return isCitySel(sel)?sel:'all'; }
 
