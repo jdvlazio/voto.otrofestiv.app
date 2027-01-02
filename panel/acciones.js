@@ -1,13 +1,13 @@
 // Lo que pasa al tocar. Valida, llama al servidor, avisa y pide dibujar de nuevo. No arma pantallas.
-import { avisar, confirmar, quitarHoja, recordarFoco } from '../vista/capas.js?v=82719ac0c1f8';
-import { el } from '../vista/base.js?v=82719ac0c1f8';
-import { eleccion, sueltas } from '../dominio/jornada.js?v=82719ac0c1f8';
-import { csv, filas } from '../dominio/acta.js?v=82719ac0c1f8';
-import { PASOS } from '../dominio/correccion.js?v=82719ac0c1f8';
-import { dicho, T } from '../textos/coordinador.js?v=82719ac0c1f8';
-import { mayus, nombrePropio } from '../dominio/palabras.js?v=82719ac0c1f8';
-import { E, limpio } from './estado.js?v=82719ac0c1f8';
-import { llamar } from './traer.js?v=82719ac0c1f8';
+import { avisar, confirmar, quitarHoja, recordarFoco } from '../vista/capas.js?v=19bac453e17b';
+import { el } from '../vista/base.js?v=19bac453e17b';
+import { eleccion, sueltas } from '../dominio/jornada.js?v=19bac453e17b';
+import { csv, filas } from '../dominio/acta.js?v=19bac453e17b';
+import { PASOS } from '../dominio/correccion.js?v=19bac453e17b';
+import { dicho, T } from '../textos/coordinador.js?v=19bac453e17b';
+import { mayus, nombrePropio } from '../dominio/palabras.js?v=19bac453e17b';
+import { E, limpio } from './estado.js?v=19bac453e17b';
+import { llamar } from './traer.js?v=19bac453e17b';
 
 // jornada(): la cuenta que está en pantalla. ver(): trae y dibuja. redibujar(): dibuja con lo que hay.
 export function acciones({ jornada, ver, redibujar }) {

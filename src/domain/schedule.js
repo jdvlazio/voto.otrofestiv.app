@@ -13,10 +13,10 @@
 // WORKER: las sched pure fns tienen COPIAS en el template del calc worker; el
 //   worker las consume vía fn.toString() (calc.js, sin eval desde el 26 oct). [worker-overlap] valida.
 
-import { FESTIVAL_BUFFER, FESTIVAL_CONFIG } from "../config.js?v=82719ac0c1f8";
-import { toMin } from "./time.js?v=82719ac0c1f8";
-import { blockDuration, caida, durationForTravel, screeningPassed, shuffle, scoreFilm, _titleSeed, _mulberry32 } from "./film.js?v=82719ac0c1f8";
-import { travelMins, _resolveVenue } from "./festival.js?v=82719ac0c1f8";
+import { FESTIVAL_BUFFER, FESTIVAL_CONFIG } from "../config.js?v=19bac453e17b";
+import { toMin } from "./time.js?v=19bac453e17b";
+import { blockDuration, caida, durationForTravel, screeningPassed, shuffle, scoreFilm, _titleSeed, _mulberry32 } from "./film.js?v=19bac453e17b";
+import { travelMins, _resolveVenue } from "./festival.js?v=19bac453e17b";
 // esLaQueSale — ¿es ESTA la entrada que se cambia? Una obra puede estar dos veces en
 // el Plan: por título solo, cambiar la del jueves borraba también la del sábado
 // (26 dic 2026). Sin día (mudar todas) o si es un taller, que sale entero, manda el
