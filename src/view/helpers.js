@@ -5,20 +5,20 @@
 // _POSTERS_N) + setters; main.js (loadFestival) los re-popula vía setters.
 // _lang se lee vía STATE BRIDGE (globalThis) igual que el resto de la capa view.
 
-import { FESTIVAL_BUFFER, FESTIVAL_QA_MIN, FESTIVAL_CONFIG, TMDB_IMG } from '../config.js?v=5427e7f208ad';
+import { FESTIVAL_BUFFER, FESTIVAL_QA_MIN, FESTIVAL_CONFIG, TMDB_IMG } from '../config.js?v=cfbfd85898e3';
 import {
   DAY_ABBR, DAY_NUM, ICONS, datosFila, tituloCortes, _buildPosterMini, _lineasTitulo, _posterForma, _datoCompuesto, _fitLines, _secLabel, _seccionPartes, _sectionColor,
   makeProgramPoster, makeEventPoster, makeSorpresaPoster, makeMesaDeLuzSVG, escXML, _langDates, parseProgramTitle,
-} from './components.js?v=5427e7f208ad';
-export { tituloCortes, tituloHTML, tituloPartes, tituloFrase, obrasDeMas } from './components.js?v=5427e7f208ad';
+} from './components.js?v=cfbfd85898e3';
+export { tituloCortes, tituloHTML, tituloPartes, tituloFrase, obrasDeMas } from './components.js?v=cfbfd85898e3';
 // _langDates se REEXPORTA: el dueño vive en components.js (helpers importa
 // components — el ciclo decide dónde vive; ver el comentario del dueño).
 export { _langDates };
-import { toMin, minToStr, durEstimada, simNow, simTodayStr, _festDate, _festNowMin } from '../domain/time.js?v=5427e7f208ad';
-import { blockDuration, effectiveDuration, screeningBlockEndMin, screeningQaOnly , abiertaFase, _djb2, premiereBadgeKey, screeningPassed} from '../domain/film.js?v=5427e7f208ad';
-import { _resolveVenue, travelMins } from '../domain/festival.js?v=5427e7f208ad'; import { screensConflictReason } from '../domain/schedule.js?v=5427e7f208ad';
-import { paisesEn } from '../domain/banderas.js?v=5427e7f208ad'; import { state } from '../state/state.js?v=5427e7f208ad';
-import { t } from '../i18n/i18n.js?v=5427e7f208ad';
+import { toMin, minToStr, durEstimada, simNow, simTodayStr, _festDate, _festNowMin } from '../domain/time.js?v=cfbfd85898e3';
+import { blockDuration, effectiveDuration, screeningBlockEndMin, screeningQaOnly , abiertaFase, _djb2, premiereBadgeKey, screeningPassed} from '../domain/film.js?v=cfbfd85898e3';
+import { _resolveVenue, travelMins } from '../domain/festival.js?v=cfbfd85898e3'; import { screensConflictReason } from '../domain/schedule.js?v=cfbfd85898e3';
+import { paisesEn } from '../domain/banderas.js?v=cfbfd85898e3'; import { state } from '../state/state.js?v=cfbfd85898e3';
+import { t } from '../i18n/i18n.js?v=cfbfd85898e3';
 
 // ── Lets module-owned (D-7-3) — re-populados por loadFestival vía setters ──────
 let DAY_SHORT={Martes:'MAR 14',    Miércoles:'MIÉ 15',    Jueves:'JUE 16',
@@ -1298,7 +1298,7 @@ export function _plistPosterHtml(f, src){
     // Marco editorial único (lista = banda + img, sin label) vía posterParts.
     return '<div class="plist-poster poster-ed" style="--ed-accent:'+_pp.accent+'">'+_pp.inner+'</div>';
   }
-  return src?'<div class="plist-poster"><img src="'+src+'" loading="lazy" data-err="quitar" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:var(--r-sm)"></div>':'<div class="plist-poster"></div>';
+  return src?'<div class="plist-poster"><img src="'+src+'" loading="lazy" data-err="quitar" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:var(--r-poster)"></div>':'<div class="plist-poster"></div>';
 }
 
 // ── Step 6f addendum: shared leaves (emptyState/DAYS) ───────────
